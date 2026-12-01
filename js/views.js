@@ -1062,13 +1062,11 @@
     '</div>' +
     '<div class="kop-double"><div class="line-1"></div><div class="line-2"></div></div>' +
     (judulDoc
-      ? '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">' +
-          '<div>' +
-            (badgeText ? '<span class="badge badge-info" style="margin-bottom:6px;">' + badgeText + '</span>' : '') +
-            '<h2 style="margin:4px 0;font-size:15.5px;text-transform:uppercase;color:#0f172a;">' + judulDoc + '</h2>' +
-            (subJudulDoc ? '<div style="font-size:11.5px;color:#4b5563;">' + subJudulDoc + '</div>' : '') +
-          '</div>' +
-          (nomorDoc ? '<div style="text-align:right;font-size:11px;color:#4b5563;">Nomor Dokumen:<br><strong class="mono" style="color:var(--navy);font-size:12px;">' + esc(nomorDoc) + '</strong></div>' : '') +
+      ? '<div style="text-align:center;margin:4px auto 18px;max-width:720px;">' +
+          (badgeText ? '<div style="margin-bottom:6px;"><span class="badge badge-info">' + badgeText + '</span></div>' : '') +
+          '<h2 style="margin:2px 0;font-size:16px;font-weight:800;text-transform:uppercase;color:#0f172a;letter-spacing:0.02em;text-decoration:underline;text-underline-offset:4px;">' + judulDoc + '</h2>' +
+          (nomorDoc ? '<div style="margin-top:4px;font-size:12px;color:#0f172a;">Nomor: <strong class="mono" style="color:var(--navy);font-size:12.5px;">' + esc(nomorDoc) + '</strong></div>' : '') +
+          (subJudulDoc ? '<div style="font-size:11.5px;color:#4b5563;margin-top:4px;">' + subJudulDoc + '</div>' : '') +
         '</div>'
       : '');
   }
