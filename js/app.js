@@ -402,6 +402,37 @@
     const expXlsx = document.getElementById('btnExportXlsx');
     if (expXlsx) expXlsx.onclick = exportXlsxNow;
 
+    // Multi-pilih & aksi massal Daftar Aset
+    const chkAll = document.getElementById('chkSelectAllAset');
+    if (chkAll) {
+      chkAll.onchange = function () {
+        state.selectedAsetIds = chkAll.checked ? V.filterAssets(state).map(function (a) { return a.AsetID; }) : [];
+        render();
+      };
+    }
+    document.querySelectorAll('.chk-aset-row').forEach(function (chk) {
+      chk.onchange = function () {
+        const id = chk.value;
+        const arr = state.selectedAsetIds || [];
+        if (chk.checked && arr.indexOf(id) === -1) arr.push(id);
+        else if (!chk.checked) state.selectedAsetIds = arr.filter(function (x) { return x !== id; });
+        render();
+      };
+    });
+    const bClr = document.getElementById('btnBulkClear');
+    if (bClr) bClr.onclick = function () { state.selectedAsetIds = []; render(); };
+    const bSub = document.getElementById('btnBulkSubmit');
+    if (bSub) bSub.onclick = async function () {
+      const ids = state.selectedAsetIds || [];
+      if (!ids.length) return;
+      const res = await C.api('aset.submit', { asetIds: ids });
+      if (res && res.success) {
+        C.toast(res.message);
+        state.selectedAsetIds = [];
+        await syncBoot(true);
+      } else C.toast((res && res.message) || 'Gagal mengajukan massal.', 'err');
+    };
+
     // Route-specific bindings
     if (r === 'input') bindWizardEvents();
     if (r === 'impor') bindImporEvents();
@@ -456,7 +487,51 @@
     const saveDraft = document.getElementById('btnWizSaveDraft');
     if (saveDraft) saveDraft.onclick = function () { submitWizard(false); };
     const submitBtn = document.getElementById('btnWizSubmit');
-    if (submitBtn) submitBtn.onclick = function () { submitWizard(true); };
+    if (submitBtn) submitBtn.onclick = function () { openConfirmSubmitModal(); };
+
+    document.querySelectorAll('[data-wiz-cond]').forEach(function (btn) {
+      btn.onclick = function () {
+        syncWizardInputs();
+        state.draftAsset.Kondisi = btn.getAttribute('data-wiz-cond');
+        render();
+      };
+    });
+  }
+
+  function openConfirmSubmitModal() {
+    syncWizardInputs();
+    const d = state.draftAsset || {};
+    if (!d.KodeBarang || !d.NamaBarang) {
+      C.toast('Kode Barang dan Nama Barang (Tahap 1) wajib diisi.', 'err');
+      state.wizardStep = 1;
+      render();
+      return;
+    }
+    const modal = document.getElementById('modalRoot');
+    modal.innerHTML = '<div class="modal-backdrop" id="modalBackdrop">' +
+      '<div class="modal-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">' +
+          '<div><span class="badge badge-info">Tahap Akhir</span><h3 style="margin:6px 0 0;">Konfirmasi Pengajuan Verifikasi Aset</h3></div>' +
+          '<button type="button" class="btn btn-sm btn-outline" id="btnCloseConf">&times;</button>' +
+        '</div>' +
+        '<div style="background:var(--surface-low);padding:12px;border-radius:12px;font-size:13px;margin-bottom:12px;">' +
+          '<strong>' + C.esc(d.NamaBarang) + '</strong><br>' +
+          '<span class="mono">' + C.esc(d.KodeBarang) + '</span> • ' + C.esc(d.GolonganKIB || 'KIB B') + ' • ' + C.rp(d.NilaiPerolehan || 0) + '<br>' +
+          'Kondisi: <strong>' + C.esc(d.Kondisi || 'Baik') + '</strong> • Pemegang: ' + C.esc(d.NamaPengguna || '-') +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;margin-bottom:16px;">' +
+          '<strong>Perhatian Penguncian Data:</strong> Setelah dikirim ke antrean verifikasi BPKAD, berkas menunggu validasi dan otomatis terkunci saat berstatus <em>Tervalidasi</em>.' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;">' +
+          '<button type="button" class="btn btn-outline" id="btnCancelConf">Periksa Kembali</button>' +
+          '<button type="button" class="btn btn-primary" id="btnOkConf">' + C.ico('checkCircle', 16) + ' Ya, Ajukan ke BPKAD Sekarang</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+    const close = function () { modal.innerHTML = ''; };
+    document.getElementById('btnCloseConf').onclick = close;
+    document.getElementById('btnCancelConf').onclick = close;
+    document.getElementById('btnOkConf').onclick = function () { close(); submitWizard(true); };
   }
 
   async function submitWizard(ajukanLangsung) {
@@ -471,9 +546,18 @@
     const res = await C.api('aset.save', d);
     if (res && res.success) {
       C.toast(res.message);
+      const savedAsset = res.data && res.data.asset;
       state.draftAsset = {};
       state.wizardStep = 1;
       await syncBoot(true);
+      if (ajukanLangsung && savedAsset) {
+        const ttRes = await C.api('tandaterima.issue', { asetId: savedAsset.AsetID });
+        if (ttRes && ttRes.success) {
+          state.tandaTerima = ttRes.data;
+          go('tanda-terima');
+          return;
+        }
+      }
       go('aset');
     } else {
       C.toast((res && res.message) || 'Gagal menyimpan aset.', 'err');
@@ -629,10 +713,15 @@
     document.querySelectorAll('[data-rev-tab]').forEach(function (btn) {
       btn.onclick = function () { state.reviewViewerTab = btn.getAttribute('data-rev-tab'); render(); };
     });
+    document.querySelectorAll('[data-rev-photo]').forEach(function (btn) {
+      btn.onclick = function () { state.revPhotoIdx = Number(btn.getAttribute('data-rev-photo')); render(); };
+    });
     const zi = document.getElementById('btnZoomIn');
     const zo = document.getElementById('btnZoomOut');
+    const rot = document.getElementById('btnRotateImg');
     if (zi) zi.onclick = function () { state.revZoom = Math.min(2.2, (state.revZoom || 1) + 0.2); render(); };
     if (zo) zo.onclick = function () { state.revZoom = Math.max(0.6, (state.revZoom || 1) - 0.2); render(); };
+    if (rot) rot.onclick = function () { state.revRot = ((state.revRot || 0) + 90) % 360; render(); };
 
     const approve = document.getElementById('btnApproveAset');
     const ret = document.getElementById('btnReturnAset');
@@ -783,6 +872,7 @@
   function openAsetModal(asetId) {
     const a = (state.boot.assets || []).find(function (x) { return x.AsetID === asetId; });
     if (!a) return;
+    const photo = C.assetPhoto(a);
     const verifyUrl = (location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(a.KodeQR || a.AsetID) + '&sig=' + encodeURIComponent(a.HmacQR || '');
     const modal = document.getElementById('modalRoot');
     modal.innerHTML = '<div class="modal-backdrop" id="modalBackdrop">' +
@@ -791,6 +881,7 @@
           '<div><div class="eyebrow">' + C.esc(a.GolonganKIB) + ' • ' + C.esc(a.NoRegistrasi) + '</div><h3 style="margin:2px 0;">' + C.esc(a.NamaBarang) + '</h3></div>' +
           '<button type="button" class="btn btn-sm btn-outline" id="btnCloseModal">&times;</button>' +
         '</div>' +
+        (photo ? '<img src="' + C.esc(photo) + '" alt="' + C.esc(a.NamaBarang) + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1px solid var(--border);">' : '') +
         '<div style="display:flex;gap:14px;align-items:center;background:var(--surface-low);padding:12px;border-radius:12px;margin-bottom:14px;">' +
           '<div style="background:#fff;padding:6px;border-radius:8px;">' + QR.svg(verifyUrl, 96) + '</div>' +
           '<div style="font-size:12.5px;line-height:1.5;">' +

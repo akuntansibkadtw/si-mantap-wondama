@@ -507,7 +507,62 @@ table.data-table tbody tr:hover { background: #f8fafc; }
   position: relative;
   overflow: hidden;
 }
-.evidence-stage img { max-height: 360px; max-width: 100%; border-radius: 10px; transition: transform 0.2s; }
+.evidence-stage img { max-height: 390px; max-width: 100%; border-radius: 10px; transition: transform 0.2s; object-fit: cover; }
+
+.evidence-overlay {
+  position: absolute; bottom: 14px; left: 14px; right: 14px;
+  background: rgba(11, 31, 68, 0.88);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  color: #fff; font-size: 12px;
+}
+
+.plate-badge {
+  position: absolute; top: 14px; left: 14px;
+  background: #b91c1c; color: #fff;
+  padding: 5px 10px; border-radius: 8px;
+  font-weight: 800; font-size: 12px; letter-spacing: 0.04em;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.thumb-sm {
+  width: 46px; height: 46px; border-radius: 10px; object-fit: cover;
+  border: 1px solid var(--border); flex-shrink: 0; background: var(--surface-low);
+}
+
+.cond-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.cond-card {
+  border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 14px; cursor: pointer;
+  background: #fff; text-align: left; transition: all 0.14s ease;
+}
+.cond-card:hover { border-color: var(--primary); }
+.cond-card.active { border-color: var(--success); background: #f0fdf4; box-shadow: 0 0 0 2px rgba(22,163,74,0.16); }
+.cond-card.active.warn { border-color: var(--warning); background: #fffbeb; box-shadow: 0 0 0 2px rgba(217,119,6,0.16); }
+.cond-card.active.err { border-color: var(--danger); background: #fef2f2; box-shadow: 0 0 0 2px rgba(220,38,38,0.16); }
+
+.photo-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.photo-slot {
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  background: #fff; display: flex; flex-direction: column;
+}
+.photo-slot-img { width: 100%; height: 140px; object-fit: cover; background: #0f172a; }
+
+.bulk-bar {
+  background: var(--navy); color: #fff; border-radius: 12px;
+  padding: 10px 16px; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 10px;
+}
+
+.vbar-grid { display: flex; align-items: flex-end; justify-content: space-around; gap: 12px; height: 185px; padding-top: 22px; border-bottom: 1px solid var(--border); }
+.vbar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 44px; }
+.vbar-fill { width: 100%; max-width: 44px; border-radius: 8px 8px 0 0; transition: height 0.25s ease; min-height: 8px; }
+
+@media (max-width: 760px) {
+  .cond-grid, .photo-grid-4 { grid-template-columns: 1fr; }
+}
 
 /* ---------------- A4 Print Document & QR Labels ---------------- */
 .a4-sheet {

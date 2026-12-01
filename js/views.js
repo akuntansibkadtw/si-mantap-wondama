@@ -345,41 +345,60 @@
       '</div>' +
 
       '<div class="card col-8">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
-          '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Rekapitulasi Nilai Aset per Golongan KIB A–F</h3><div style="font-size:12px;color:var(--text-muted);">Standar Kodefikasi Permendagri No. 7 Tahun 2024</div></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Nilai Aset per Golongan KIB A–F</h3><div style="font-size:12px;color:var(--text-muted);">Standar Kodefikasi Permendagri No. 7 Tahun 2024</div></div>' +
+          '<span class="badge badge-info">Audited BPKAD 2026</span>' +
         '</div>' +
-        '<div style="display:flex;flex-direction:column;gap:10px;">' +
-          kibOrder.map(function (k) {
+        '<div class="vbar-grid">' +
+          kibOrder.map(function (k, idx) {
             const info = sum.byKib[k] || { count: 0, nilai: 0 };
-            const w = Math.max(4, Math.round((info.nilai / maxKibVal) * 100));
-            return '<div style="display:grid;grid-template-columns:70px 1fr 150px;align-items:center;gap:10px;font-size:12.5px;">' +
-              '<strong>' + k + '</strong>' +
-              '<div style="background:#eef2ff;height:14px;border-radius:99px;overflow:hidden;"><div style="width:' + (info.nilai ? w : 0) + '%;height:100%;background:linear-gradient(90deg,#2563eb,#0891b2);border-radius:99px;"></div></div>' +
-              '<div style="text-align:right;" class="tabular"><strong>' + C.rpShort(info.nilai) + '</strong> <span style="color:var(--text-muted);">(' + info.count + ')</span></div>' +
+            const hPct = info.nilai ? Math.max(10, Math.round((info.nilai / maxKibVal) * 100)) : 4;
+            const grads = [
+              'linear-gradient(180deg,#3b82f6,#1d4ed8)',
+              'linear-gradient(180deg,#10b981,#047857)',
+              'linear-gradient(180deg,#8b5cf6,#6d28d9)',
+              'linear-gradient(180deg,#f59e0b,#d97706)',
+              'linear-gradient(180deg,#06b6d4,#0e7490)',
+              'linear-gradient(180deg,#64748b,#334155)'
+            ];
+            return '<div class="vbar-col">' +
+              '<div style="font-size:10.5px;font-weight:700;color:var(--navy);margin-bottom:4px;white-space:nowrap;" class="tabular">' + C.rpShort(info.nilai).replace('Rp ', '') + '</div>' +
+              '<div class="vbar-fill" style="height:' + hPct + '%;background:' + grads[idx % grads.length] + ';opacity:' + (info.nilai ? '1' : '0.25') + ';" title="' + k + ': ' + C.rp(info.nilai) + ' (' + info.count + ' item)"></div>' +
+              '<div style="font-size:11.5px;font-weight:700;margin-top:6px;">' + k + '</div>' +
+              '<div style="font-size:10.5px;color:var(--text-muted);">' + info.count + ' item</div>' +
             '</div>';
           }).join('') +
         '</div>' +
       '</div>' +
     '</div>' +
 
-    '<div class="card card-flush">' +
-      '<div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
-        '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Progres Pemutakhiran &amp; Kepatuhan Lintas OPD</h3><div style="font-size:12px;color:var(--text-muted);">Klik baris OPD untuk menyaring daftar aset terkait</div></div>' +
+    '<div class="grid-12">' +
+      '<div class="card card-flush col-8">' +
+        '<div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Progres Pemutakhiran &amp; Kepatuhan Lintas OPD</h3><div style="font-size:12px;color:var(--text-muted);">Klik baris OPD untuk menyaring daftar aset terkait</div></div>' +
+        '</div>' +
+        '<div class="table-wrap">' +
+          '<table class="data-table"><thead><tr><th>Perangkat Daerah (OPD)</th><th>Item</th><th>Total Nilai</th><th>Valid</th><th>Tunggu</th><th>Revisi</th><th>Rasio Tertib</th></tr></thead><tbody>' +
+          (sum.opdStats.length ? sum.opdStats.map(function (o) {
+            return '<tr style="cursor:pointer;" data-action="filter-opd-jump" data-opd="' + esc(o.opdId) + '">' +
+              '<td><strong>' + esc(o.nama) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(o.namaLengkap) + '</div></td>' +
+              '<td class="tabular">' + o.count + '</td>' +
+              '<td class="tabular"><strong>' + C.rpShort(o.nilai) + '</strong></td>' +
+              '<td><span class="badge badge-valid">' + o.valid + '</span></td>' +
+              '<td><span class="badge badge-wait">' + o.menunggu + '</span></td>' +
+              '<td><span class="badge badge-fix">' + o.perbaikan + '</span></td>' +
+              '<td class="tabular"><strong>' + o.rasioValid + '%</strong></td>' +
+            '</tr>';
+          }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data aset.</td></tr>') +
+          '</tbody></table>' +
+        '</div>' +
       '</div>' +
-      '<div class="table-wrap">' +
-        '<table class="data-table"><thead><tr><th>Perangkat Daerah (OPD)</th><th>Item Aset</th><th>Total Nilai</th><th>Tervalidasi</th><th>Menunggu</th><th>Revisi</th><th>Rasio Tertib</th></tr></thead><tbody>' +
-        (sum.opdStats.length ? sum.opdStats.map(function (o) {
-          return '<tr style="cursor:pointer;" data-action="filter-opd-jump" data-opd="' + esc(o.opdId) + '">' +
-            '<td><strong>' + esc(o.nama) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(o.namaLengkap) + '</div></td>' +
-            '<td class="tabular">' + o.count + '</td>' +
-            '<td class="tabular"><strong>' + C.rpShort(o.nilai) + '</strong></td>' +
-            '<td><span class="badge badge-valid">' + o.valid + '</span></td>' +
-            '<td><span class="badge badge-wait">' + o.menunggu + '</span></td>' +
-            '<td><span class="badge badge-fix">' + o.perbaikan + '</span></td>' +
-            '<td class="tabular"><strong>' + o.rasioValid + '%</strong></td>' +
-          '</tr>';
-        }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data aset.</td></tr>') +
-        '</tbody></table>' +
+      '<div class="card col-4" style="display:flex;flex-direction:column;gap:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:15.5px;font-weight:700;">Peringatan Dini Aset</h3><span class="badge badge-fix">Atensi</span></div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:#fef2f2;display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:12.5px;">Dokumen / Foto Kurang</strong><div style="font-size:11px;color:var(--text-muted);">Perlu kelengkapan BAST/Foto</div></div><strong class="tabular" style="color:var(--danger);font-size:16px;">' + sum.bermasalah + '</strong></div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:12.5px;">Rusak Berat / Kurang Baik</strong><div style="font-size:11px;color:var(--text-muted);">Perlu pemeliharaan/penghapusan</div></div><strong class="tabular" style="color:var(--warning);font-size:16px;">' + (sum.kondisi.kurangBaik + sum.kondisi.rusakBerat) + '</strong></div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:#eef2ff;display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:12.5px;">Label QR Terpasang</strong><div style="font-size:11px;color:var(--text-muted);">Kode QR HMAC aktif</div></div><strong class="tabular" style="color:var(--primary);font-size:16px;">' + sum.totalItem + '</strong></div>' +
+        '<button type="button" class="btn btn-navy" style="margin-top:auto;" data-nav="aset">Tinjau Daftar Aset &rarr;</button>' +
       '</div>' +
     '</div>';
   }
@@ -409,9 +428,11 @@
     const opds = boot.opds || [];
     const opdMap = {}; opds.forEach(function (o) { opdMap[o.OpdID] = o; });
     const list = filterAssets(state);
+    const sum = C.SimDB.summary(list);
     const f = state.filters;
     const isLead = C.Sesi.me && C.Sesi.me.role === 'pimpinan';
     const years = Array.from(new Set((boot.assets || []).map(function (a) { return String(a.TahunPerolehan); }).filter(Boolean))).sort().reverse();
+    const selectedIds = state.selectedAsetIds || [];
 
     return '<div class="page-header">' +
       '<div>' +
@@ -425,6 +446,13 @@
         (!isLead ? '<button type="button" class="btn btn-soft" data-nav="impor">' + C.ico('upload', 16) + ' Impor Massal</button>' : '') +
         (!isLead ? '<button type="button" class="btn btn-primary" data-nav="input">' + C.ico('plus', 16) + ' Tambah Aset</button>' : '') +
       '</div>' +
+    '</div>' +
+
+    '<div class="kpi-grid-4">' +
+      '<div class="kpi-card grad-blue"><div class="kpi-label">Total Nilai Terfilter</div><div class="kpi-val tabular">' + C.rpShort(sum.totalNilai) + '</div><div class="kpi-foot"><span>' + list.length + ' Item Aset</span><span>KIB A–F</span></div></div>' +
+      '<div class="kpi-card neutral"><div class="kpi-label">Tervalidasi &amp; Terkunci</div><div class="kpi-val tabular" style="color:var(--navy);">' + sum.status.tervalidasi + '</div><div class="kpi-foot"><span>' + sum.rasioValidasi + '% tertib</span><span>Locked</span></div></div>' +
+      '<div class="kpi-card neutral"><div class="kpi-label">Menunggu Verifikasi</div><div class="kpi-val tabular" style="color:var(--warning);">' + sum.status.menunggu + '</div><div class="kpi-foot"><span>Antrean BPKAD</span><span>Draf: ' + sum.status.draft + '</span></div></div>' +
+      '<div class="kpi-card neutral"><div class="kpi-label">Perlu Koreksi / Revisi</div><div class="kpi-val tabular" style="color:var(--danger);">' + sum.status.perbaikan + '</div><div class="kpi-foot"><span>Catatan BPKAD</span><span>Segera revisi</span></div></div>' +
     '</div>' +
 
     '<div class="card">' +
@@ -455,29 +483,46 @@
       '</div>' +
     '</div>' +
 
+    (selectedIds.length
+      ? '<div class="bulk-bar">' +
+          '<div><strong>' + selectedIds.length + ' aset terpilih</strong> — Pilih tindakan massal:</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm btn-primary" data-nav="label-qr">' + C.ico('qr', 14) + ' Cetak Label QR</button>' +
+            (!isLead ? '<button type="button" class="btn btn-sm btn-success" id="btnBulkSubmit">' + C.ico('checkCircle', 14) + ' Ajukan Verifikasi Massal</button>' : '') +
+            '<button type="button" class="btn btn-sm btn-outline" id="btnBulkClear" style="color:#fff;background:transparent;border-color:rgba(255,255,255,0.3);">Batal Pilih</button>' +
+          '</div>' +
+        '</div>'
+      : '') +
+
     '<div class="card card-flush">' +
       '<div class="table-wrap">' +
         '<table class="data-table"><thead><tr>' +
-          '<th>Kode / Register</th><th>Nama Barang &amp; Spesifikasi</th><th>OPD &amp; Ruangan</th><th>Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
+          '<th style="width:36px;"><input type="checkbox" id="chkSelectAllAset"></th><th>Kode / Register</th><th>Foto &amp; Nama Barang</th><th>OPD &amp; Ruangan</th><th>Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
         '</tr></thead><tbody>' +
         (list.length ? list.map(function (a) {
           const opd = opdMap[a.OpdID];
           const locked = a.Terkunci === 'YA' || a.StatusValidasi === 'Tervalidasi';
+          const photo = C.assetPhoto(a);
+          const isChecked = selectedIds.indexOf(a.AsetID) > -1;
           return '<tr>' +
+            '<td><input type="checkbox" class="chk-aset-row" value="' + esc(a.AsetID) + '" ' + (isChecked ? 'checked' : '') + '></td>' +
             '<td><div class="mono" style="font-weight:700;font-size:12px;">' + esc(a.KodeBarang) + '</div><div class="mono" style="font-size:11px;color:var(--text-muted);">' + esc(a.NoRegistrasi) + '</div><span class="badge badge-info" style="margin-top:4px;">' + esc(a.GolonganKIB) + '</span></td>' +
-            '<td><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + ' • Thn ' + esc(a.TahunPerolehan) + '</div><div style="font-size:11.5px;color:var(--primary);">Pemegang: ' + esc(a.NamaPengguna || '-') + '</div></td>' +
+            '<td><div style="display:flex;gap:10px;align-items:center;">' +
+              (photo ? '<img src="' + esc(photo) + '" alt="' + esc(a.NamaBarang) + '" class="thumb-sm" style="cursor:pointer;" data-action="detail-aset" data-id="' + esc(a.AsetID) + '">' : '<div class="thumb-sm" style="display:flex;align-items:center;justify-content:center;color:var(--text-muted);">' + C.ico('box', 18) + '</div>') +
+              '<div><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + ' • Thn ' + esc(a.TahunPerolehan) + '</div><div style="font-size:11.5px;color:var(--primary);">Pemegang: ' + esc(a.NamaPengguna || '-') + '</div></div>' +
+            '</div></td>' +
             '<td><strong>' + esc(opd ? opd.Singkatan : a.OpdID) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.UnitKerja || '') + ' — ' + esc(a.Ruangan || '-') + '</div></td>' +
             '<td class="tabular"><strong>' + C.rp(a.NilaiPerolehan) + '</strong><div style="font-size:11px;color:var(--text-muted);">Buku: ' + C.rpShort(a.NilaiBuku) + '</div></td>' +
             '<td><span class="badge ' + (a.Kondisi === 'Baik' ? 'badge-valid' : a.Kondisi === 'Kurang Baik' ? 'badge-wait' : 'badge-fix') + '">' + esc(a.Kondisi) + '</span></td>' +
             '<td>' + C.statusBadge(a.StatusValidasi) + (a.CatatanVerifikator && a.StatusValidasi === 'Perlu Perbaikan' ? '<div style="font-size:11px;color:var(--danger);margin-top:3px;max-width:190px;">' + esc(a.CatatanVerifikator) + '</div>' : '') + '</td>' +
             '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-              '<button type="button" class="btn btn-sm btn-outline" data-action="detail-aset" data-id="' + esc(a.AsetID) + '" title="Detail & QR">' + C.ico('eye', 14) + '</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" data-action="detail-aset" data-id="' + esc(a.AsetID) + '" title="Detail, Foto & QR">' + C.ico('eye', 14) + '</button>' +
               '<button type="button" class="btn btn-sm btn-outline" data-action="open-tanda-terima" data-id="' + esc(a.AsetID) + '" title="Tanda Terima A4">' + C.ico('print', 14) + '</button>' +
               (!isLead && !locked ? '<button type="button" class="btn btn-sm btn-soft" data-action="edit-aset" data-id="' + esc(a.AsetID) + '">Edit</button>' : '') +
               (!isLead && locked ? '<button type="button" class="btn btn-sm btn-outline" data-action="propose-change" data-id="' + esc(a.AsetID) + '" title="Ajukan Mutasi/Perubahan">Usul Ubah</button>' : '') +
             '</div></td>' +
           '</tr>';
-        }).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data aset yang cocok dengan filter.</td></tr>') +
+        }).join('') : '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data aset yang cocok dengan filter.</td></tr>') +
         '</tbody></table>' +
       '</div>' +
     '</div>';
@@ -546,20 +591,51 @@
         '<div class="field"><label>Dokumen Dasar Penggunaan (BAST / SK)</label><input class="input" data-wiz="DasarPenggunaan" value="' + esc(d.DasarPenggunaan || '') + '" placeholder="cth. BAST No. 028/2026"></div>' +
       '</div>';
     } else {
-      stepHtml = '<div class="grid-2">' +
-        '<div class="field"><label>Kondisi Fisik Saat Ini *</label><select class="select" data-wiz="Kondisi">' +
-          ['Baik', 'Kurang Baik', 'Rusak Berat'].map(function (k) { return '<option value="' + k + '" ' + ((d.Kondisi || 'Baik') === k ? 'selected' : '') + '>' + k + '</option>'; }).join('') +
-        '</select></div>' +
-        '<div class="field"><label>Status Penggunaan *</label><select class="select" data-wiz="StatusPenggunaan">' +
-          ['Digunakan Sendiri untuk Tugas & Fungsi', 'Dipinjampakaikan', 'Disewakan', 'Dalam Sengketa', 'Tidak Ditemukan', 'Usulan Penghapusan'].map(function (s) { return '<option value="' + s + '" ' + ((d.StatusPenggunaan || 'Digunakan Sendiri untuk Tugas & Fungsi') === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
-        '</select></div>' +
-        '<div class="field"><label>Unggah Foto Fisik Aset (JPG/PNG, otomatis dikompres)</label>' +
-          '<input type="file" id="wizFotoFile" accept="image/*" class="input" style="padding:6px;">' +
-          '<input class="input" data-wiz="FotoURL" value="' + esc(d.FotoURL || '') + '" placeholder="URL foto Drive terisi otomatis setelah unggah...">' +
+      const cond = d.Kondisi || 'Baik';
+      const fotoPreview = C.assetPhoto(d) || 'assets/samples/hilux-depan.jpg';
+      const verifyPreviewUrl = (location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(d.KodeQR || d.AsetID || 'WND-DRAFT');
+      stepHtml = '<div class="grid-12">' +
+        '<div class="col-8" style="display:flex;flex-direction:column;gap:14px;">' +
+          '<div>' +
+            '<div style="font-weight:700;margin-bottom:8px;">Penetapan Kondisi Fisik Barang Milik Daerah *</div>' +
+            '<div class="cond-grid">' +
+              '<button type="button" class="cond-card ' + (cond === 'Baik' ? 'active' : '') + '" data-wiz-cond="Baik"><span class="badge badge-valid" style="margin-bottom:6px;">Siap Operasional</span><div style="font-weight:800;">BAIK (B)</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Fungsi normal 100%, terawat rutin, tanpa kerusakan struktural.</div></button>' +
+              '<button type="button" class="cond-card warn ' + (cond === 'Kurang Baik' ? 'active' : '') + '" data-wiz-cond="Kurang Baik"><span class="badge badge-wait" style="margin-bottom:6px;">Perlu Servis</span><div style="font-weight:800;">KURANG BAIK (KB)</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Dapat digunakan namun memerlukan perbaikan minor/berkala.</div></button>' +
+              '<button type="button" class="cond-card err ' + (cond === 'Rusak Berat' ? 'active' : '') + '" data-wiz-cond="Rusak Berat"><span class="badge badge-fix" style="margin-bottom:6px;">Usulan Afkir</span><div style="font-weight:800;">RUSAK BERAT (RB)</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Tidak dapat difungsikan secara ekonomis / rusak parah.</div></button>' +
+            '</div>' +
+            '<input type="hidden" data-wiz="Kondisi" value="' + esc(cond) + '">' +
+          '</div>' +
+          '<div class="field"><label>Status Penggunaan BMD *</label><select class="select" data-wiz="StatusPenggunaan">' +
+            ['Digunakan Sendiri untuk Tugas & Fungsi', 'Dipinjampakaikan', 'Disewakan', 'Dalam Sengketa', 'Tidak Ditemukan', 'Usulan Penghapusan'].map(function (s) { return '<option value="' + s + '" ' + ((d.StatusPenggunaan || 'Digunakan Sendiri untuk Tugas & Fungsi') === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="photo-grid-4">' +
+            '<div class="photo-slot">' +
+              '<img src="' + esc(fotoPreview) + '" alt="Foto Utama Aset" class="photo-slot-img">' +
+              '<div style="padding:10px;font-size:12px;"><strong>Foto Fisik Utama</strong><div style="color:var(--text-muted);font-size:11px;margin-bottom:6px;">' + (d.FotoURL ? 'Terlampir / Siap Verifikasi' : 'Contoh pratinjau (silakan unggah foto aset Anda)') + '</div><input type="file" id="wizFotoFile" accept="image/*" class="input" style="padding:4px;height:34px;font-size:11.5px;"><input class="input" style="margin-top:6px;height:34px;font-size:11.5px;" data-wiz="FotoURL" value="' + esc(d.FotoURL || '') + '" placeholder="URL foto Drive..."></div>' +
+            '</div>' +
+            '<div class="photo-slot">' +
+              '<img src="assets/samples/hilux-belakang.jpg" alt="Contoh Tampak Belakang" class="photo-slot-img">' +
+              '<div style="padding:10px;font-size:12px;"><strong>Dokumen Kepemilikan / BAST</strong><div style="color:var(--text-muted);font-size:11px;margin-bottom:6px;">SP2D / BAST / Sertifikat / BPKB (PDF/JPG)</div><input type="file" id="wizDocFile" accept=".pdf,image/*" class="input" style="padding:4px;height:34px;font-size:11.5px;"><input class="input" style="margin-top:6px;height:34px;font-size:11.5px;" data-wiz="DokumenURL" value="' + esc(d.DokumenURL || '') + '" placeholder="URL dokumen Drive..."></div>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
-        '<div class="field"><label>Unggah Dokumen Pendukung (BAST/Sertifikat/BPKB PDF/JPG)</label>' +
-          '<input type="file" id="wizDocFile" accept=".pdf,image/*" class="input" style="padding:6px;">' +
-          '<input class="input" data-wiz="DokumenURL" value="' + esc(d.DokumenURL || '') + '" placeholder="URL dokumen Drive terisi otomatis setelah unggah...">' +
+        '<div class="col-4" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<div style="padding:14px;border-radius:12px;background:var(--surface-low);border:1px solid var(--border);">' +
+            '<div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">Kesiapan Verifikasi</div>' +
+            '<div style="font-size:12px;display:flex;flex-direction:column;gap:6px;">' +
+              '<div>' + (d.KodeBarang ? '✅' : '⏳') + ' Kodefikasi Permendagri 7/2024</div>' +
+              '<div>' + (d.NilaiPerolehan ? '✅' : '⏳') + ' Nilai Perolehan (' + C.rp(d.NilaiPerolehan || 0) + ')</div>' +
+              '<div>' + (d.NamaPengguna ? '✅' : '⏳') + ' Pemegang: ' + esc(d.NamaPengguna || 'Belum diisi') + '</div>' +
+              '<div>' + (d.FotoURL ? '✅' : '📷') + ' Foto Fisik &amp; ' + (d.DokumenURL ? '✅' : '📄') + ' Dokumen BAST</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="padding:14px;border-radius:12px;background:#fff;border:1px solid var(--border);text-align:center;">' +
+            '<div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">Pratinjau Stiker Label QR BMD</div>' +
+            '<div style="display:inline-flex;gap:10px;align-items:center;border:1.5px dashed #94a3b8;padding:10px;border-radius:10px;text-align:left;">' +
+              QR.svg(verifyPreviewUrl, 68) +
+              '<div style="font-size:10.5px;"><div style="font-weight:800;color:var(--navy);">TELUK WONDAMA</div><div class="mono" style="color:var(--primary);font-weight:700;">' + esc(d.KodeBarang || '1.3.x.xx.xx') + '</div><div>' + esc(d.NamaBarang || 'Nama Barang') + '</div></div>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>';
     }
@@ -795,6 +871,10 @@
     if (!a) return '<div class="card">Data aset tidak ditemukan. <button class="btn btn-outline" data-nav="antrean">Kembali</button></div>';
     const opd = opds.find(function (o) { return o.OpdID === a.OpdID; });
     const vTab = state.reviewViewerTab || 'foto';
+    const gallery = C.assetGallery(a);
+    const gIdx = Math.min(state.revPhotoIdx || 0, Math.max(0, gallery.length - 1));
+    const activePhoto = gallery[gIdx];
+    const rot = state.revRot || 0;
 
     return '<div class="page-header">' +
       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
@@ -806,34 +886,56 @@
     '<div class="grid-12">' +
       '<div class="evidence-box col-7">' +
         '<div style="background:#1e293b;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="btn btn-sm ' + (vTab === 'foto' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="foto">Foto Fisik</button>' +
-            '<button type="button" class="btn btn-sm ' + (vTab === 'dok' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="dok">Dokumen Pendukung</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm ' + (vTab === 'foto' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="foto">Foto Fisik (' + gallery.length + ')</button>' +
+            '<button type="button" class="btn btn-sm ' + (vTab === 'dok' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="dok">BAST / Dokumen</button>' +
             '<button type="button" class="btn btn-sm ' + (vTab === 'gps' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="gps">Koordinat &amp; QR</button>' +
           '</div>' +
           '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="btn btn-sm btn-navy" id="btnZoomIn">+</button>' +
-            '<button type="button" class="btn btn-sm btn-navy" id="btnZoomOut">-</button>' +
+            '<button type="button" class="btn btn-sm btn-navy" id="btnZoomIn" title="Perbesar">+</button>' +
+            '<button type="button" class="btn btn-sm btn-navy" id="btnZoomOut" title="Perkecil">-</button>' +
+            '<button type="button" class="btn btn-sm btn-navy" id="btnRotateImg" title="Putar 90°">↻</button>' +
           '</div>' +
         '</div>' +
         '<div class="evidence-stage">' +
           (vTab === 'foto'
-            ? (a.FotoURL
-                ? '<img id="revImg" src="' + esc(a.FotoURL) + '" alt="Foto Fisik Aset" style="transform:scale(' + (state.revZoom || 1) + ');">'
+            ? (activePhoto
+                ? '<div style="position:relative;width:100%;display:flex;justify-content:center;">' +
+                    '<img id="revImg" src="' + esc(activePhoto.url) + '" alt="' + esc(activePhoto.label) + '" style="transform:scale(' + (state.revZoom || 1) + ') rotate(' + rot + 'deg);">' +
+                    (a.NoSeriIdentitas ? '<div class="plate-badge">' + esc(a.NoSeriIdentitas) + '</div>' : '') +
+                    '<div class="evidence-overlay">' +
+                      '<div><strong>' + esc(activePhoto.label) + '</strong><div class="mono" style="font-size:11px;color:#cbd5e1;">GPS: ' + esc(a.KoordinatGPS || '-2.748128, 134.502941') + ' • Teluk Wondama</div></div>' +
+                      '<span class="badge badge-valid">Terlampir</span>' +
+                    '</div>' +
+                  '</div>'
                 : '<div style="text-align:center;color:#94a3b8;padding:30px;">' + C.ico('alert', 34) + '<div style="margin-top:8px;">Belum ada foto fisik diunggah oleh OPD.</div></div>')
             : vTab === 'dok'
-              ? (a.DokumenURL
-                  ? '<div style="text-align:center;"><p style="color:#cbd5e1;margin-bottom:12px;">Berkas dokumen pendukung tersimpan di Google Drive:</p><a href="' + esc(a.DokumenURL) + '" target="_blank" rel="noopener" class="btn btn-primary">Buka Dokumen BAST / Sertifikat / BPKB</a></div>'
-                  : '<div style="text-align:center;color:#94a3b8;padding:30px;">Belum ada lampiran dokumen kepemilikan/BAST.</div>')
+              ? '<div style="background:#fff;color:#0f172a;padding:22px;border-radius:12px;max-width:440px;width:100%;box-shadow:var(--shadow-lg);">' +
+                  '<div style="border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:10px;font-weight:700;color:var(--primary);">ARSIP LEGALITAS BMD</div><strong style="font-size:14px;">' + esc(a.DasarPenggunaan || 'BAST / SK Pemakaian') + '</strong></div><span class="badge badge-valid">Sah</span></div>' +
+                  '<div style="font-size:12.5px;line-height:1.6;">' +
+                    '<strong>OPD:</strong> ' + esc(opd ? opd.NamaOPD : a.OpdID) + '<br>' +
+                    '<strong>Barang:</strong> ' + esc(a.NamaBarang) + '<br>' +
+                    '<strong>Pemegang:</strong> ' + esc(a.NamaPengguna || '-') + ' (NIP ' + esc(a.NipPengguna || '-') + ')<br>' +
+                    '<strong>Berkas Digital:</strong> <span class="mono">' + esc(a.DokumenURL || 'Belum diunggah') + '</span>' +
+                  '</div>' +
+                  (a.DokumenURL && /^https?:\/\//i.test(a.DokumenURL) ? '<div style="margin-top:14px;"><a href="' + esc(a.DokumenURL) + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Buka Berkas di Google Drive</a></div>' : '') +
+                '</div>'
               : '<div style="text-align:center;color:#e2e8f0;">' +
                   '<div style="background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-bottom:12px;">' + QR.svg((location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(a.KodeQR || a.AsetID) + '&sig=' + encodeURIComponent(a.HmacQR || ''), 140) + '</div>' +
                   '<div class="mono" style="font-size:13px;">Koordinat GPS: ' + esc(a.KoordinatGPS || 'Belum diisi') + '</div>' +
                   '<div class="mono" style="font-size:12px;color:#94a3b8;margin-top:4px;">Kode QR: ' + esc(a.KodeQR) + ' | HMAC: ' + esc(a.HmacQR) + '</div>' +
                 '</div>') +
         '</div>' +
+        (vTab === 'foto' && gallery.length > 1
+          ? '<div style="background:#1e293b;padding:8px 14px;display:flex;gap:8px;">' +
+              gallery.map(function (g, i) {
+                return '<button type="button" class="btn btn-sm ' + (i === gIdx ? 'btn-primary' : 'btn-navy') + '" data-rev-photo="' + i + '">Foto ' + (i + 1) + ': ' + esc(g.label.split('(')[0].trim()) + '</button>';
+              }).join('') +
+            '</div>'
+          : '') +
       '</div>' +
 
-      '<div class="card col-5" style="display:flex;flex-direction:column;gap:14px;">' +
+      '<div class="card col-5" style="display:flex;flex-direction:column;gap:12px;">' +
         '<div>' +
           '<div class="eyebrow">' + esc(a.GolonganKIB) + ' • ' + esc(opd ? opd.NamaOPD : a.OpdID) + '</div>' +
           '<h3 style="margin:4px 0;font-size:18px;font-weight:800;">' + esc(a.NamaBarang) + '</h3>' +
@@ -846,6 +948,12 @@
           '<div><span style="color:var(--text-muted);">Kondisi Fisik:</span><br><strong>' + esc(a.Kondisi) + '</strong></div>' +
           '<div><span style="color:var(--text-muted);">Ruangan:</span><br><strong>' + esc(a.Ruangan || '-') + '</strong></div>' +
           '<div><span style="color:var(--text-muted);">Pemegang:</span><br><strong>' + esc(a.NamaPengguna || '-') + '</strong></div>' +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12px;">' +
+          '<strong>Hasil Uji Kelengkapan Sistem:</strong><br>' +
+          (activePhoto ? '✅' : '⚠️') + ' Foto Fisik • ' +
+          (a.DokumenURL ? '✅' : '⚠️') + ' Dokumen BAST/Sertifikat • ' +
+          (a.KoordinatGPS ? '✅' : '⚠️') + ' Geotagging GPS' +
         '</div>' +
         '<div class="field"><label>Catatan Verifikator BPKAD (Wajib bila dikembalikan untuk perbaikan)</label>' +
           '<textarea id="revCatatan" class="textarea" placeholder="Tulis hasil pemeriksaan administratif/fisik atau instruksi perbaikan...">' + esc(a.CatatanVerifikator || '') + '</textarea>' +
@@ -1092,7 +1200,7 @@
                   '<h3 style="margin:0;">Tambah / Ubah Pengguna</h3>' +
                   '<div class="field"><label>Email Google Dinas *</label><input class="input" name="Email" type="email" required placeholder="nama@wondamakab.go.id"></div>' +
                   '<div class="grid-2"><div class="field"><label>Nama Lengkap *</label><input class="input" name="NamaLengkap" required></div><div class="field"><label>NIP</label><input class="input mono" name="NIP"></div></div>' +
-                  '<div class="grid-2"><div class="field"><label>Peran (Role)</label><select class="select" name="Role"><option value="operator">Pengurus OPD</option><option value="verifikator">Verifikator BPKAD</option><option value="pimpinan">Pimpinan / Pengawas</option></select></div><div class="field"><label>OPD</label><select class="select" name="OpdID">' + opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '">' + esc(o.Singkatan) + '</option>'; }).join('') + '</select></div></div>' +
+                  '<div class="grid-2"><div class="field"><label>Peran (Role)</label><select class="select" name="Role"><option value="operator">Pengurus OPD</option><option value="verifikator">Verifikator BPKAD</option><option value="pimpinan">Pimpinan / Pengawas</option>' + (isSA ? '<option value="superadmin">Superadmin BMD</option>' : '') + '</select></div><div class="field"><label>OPD</label><select class="select" name="OpdID">' + opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '">' + esc(o.Singkatan) + '</option>'; }).join('') + '</select></div></div>' +
                   '<div class="grid-2"><div class="field"><label>No. WhatsApp (08...)</label><input class="input mono" name="NoWA" placeholder="08..."></div><div class="field"><label>Status</label><select class="select" name="Status"><option>Aktif</option><option>Nonaktif</option></select></div></div>' +
                   '<button type="submit" class="btn btn-primary">Simpan Pengguna</button>' +
                 '</form>' +
