@@ -896,36 +896,32 @@
   }
 
   function bindSkpdImportEvents() {
-    const dlTpl = document.getElementById('btnDownloadSkpdTpl');
-    if (dlTpl) dlTpl.onclick = async function () {
-      try {
-        await loadSheetJs();
-        const headers = [
-          'Nomor', 'Kode SKPD', 'Nama SKPD', 'Nama Jabatan',
-          'Nama Pengguna Barang', 'Nip Pengguna Barang',
-          'Nama Jabatan Pengelola Barang', 'Nama Pengelola Barang', 'NIP Pengelola Barang'
-        ];
-        const sample = [
-          '1', '03.01.01', 'Dinas Perhubungan Kabupaten Teluk Wondama', 'Kepala Dinas Perhubungan',
-          'Yohanis Ayomi, S.Sos', '197804152005011007',
-          'Sekretaris Daerah selaku Pengelola Barang', 'Sekretaris Daerah Kab. Teluk Wondama', '197403101999031003'
-        ];
-        const ws = global.XLSX.utils.aoa_to_sheet([headers, sample]);
-        // Pastikan sel teks (Kode SKPD, Nomor, NIP) berformat '@' agar angka 0 di awal tidak hilang
-        ['A2', 'B2', 'F2', 'I2'].forEach(function (addr) {
-          if (ws[addr]) { ws[addr].t = 's'; ws[addr].z = '@'; }
-        });
-        ws['!cols'] = [
-          { wch: 8 }, { wch: 14 }, { wch: 42 }, { wch: 28 },
-          { wch: 28 }, { wch: 22 }, { wch: 36 }, { wch: 32 }, { wch: 22 }
-        ];
-        const wb = global.XLSX.utils.book_new();
-        global.XLSX.utils.book_append_sheet(wb, ws, 'Template_SKPD');
-        global.XLSX.writeFile(wb, 'templat_impor_skpd_si_mantap.xlsx');
-      } catch (err) {
-        C.toast((err && err.message) || 'Gagal membuat templat Excel SKPD.', 'err');
-      }
-    };
+    const btnAdd = document.getElementById('btnAddSkpdModal');
+    if (btnAdd) btnAdd.onclick = function () { openSkpdModal(null); };
+
+    document.querySelectorAll('[data-action="edit-skpd"]').forEach(function (btn) {
+      btn.onclick = function () {
+        const id = btn.getAttribute('data-id');
+        const opd = ((state.boot && state.boot.opds) || []).find(function (o) { return o.OpdID === id; });
+        if (opd) openSkpdModal(opd);
+      };
+    });
+
+    document.querySelectorAll('[data-action="del-skpd"]').forEach(function (btn) {
+      btn.onclick = async function () {
+        const id = btn.getAttribute('data-id');
+        const opd = ((state.boot && state.boot.opds) || []).find(function (o) { return o.OpdID === id; });
+        if (!confirm('Hapus SKPD "' + ((opd && opd.NamaOPD) || id) + '" dari daftar?')) return;
+        const res = await C.api('master.deleteOpd', { opdId: id });
+        if (res && res.success) {
+          C.toast(res.message);
+          await syncBoot(true);
+          render();
+        } else {
+          C.toast((res && res.message) || 'Gagal menghapus SKPD.', 'err');
+        }
+      };
+    });
 
     const chk = document.getElementById('skpdOverwriteCheck');
     if (chk) chk.onchange = function () { state.skpdOverwrite = !!chk.checked; };
@@ -982,6 +978,68 @@
         render();
       } else {
         C.toast((res && res.message) || 'Gagal mengimpor daftar SKPD.', 'err');
+      }
+    };
+  }
+
+  function openSkpdModal(opd) {
+    const isEdit = !!opd;
+    const o = opd || {};
+    const modal = document.getElementById('modalRoot');
+    modal.innerHTML = '<div class="modal-backdrop" id="skpdModalBackdrop">' +
+      '<div class="modal-box" style="max-width:640px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:14px;">' +
+          '<div><div class="eyebrow">Master Data SKPD / OPD</div><h3 style="margin:2px 0;">' + (isEdit ? 'Edit SKPD (' + C.esc(o.OpdID) + ')' : 'Tambah SKPD Baru') + '</h3></div>' +
+          '<button type="button" class="btn btn-sm btn-outline" id="btnCloseSkpdModal">&times;</button>' +
+        '</div>' +
+        '<form id="formSkpdModal" style="display:flex;flex-direction:column;gap:10px;">' +
+          (isEdit ? '<input type="hidden" name="OpdID" value="' + C.esc(o.OpdID) + '">' : '') +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Nomor</label><input class="input mono" name="Nomor" value="' + C.esc(o.Nomor || '') + '" placeholder="1"></div>' +
+            '<div class="field"><label>Kode SKPD *</label><input class="input mono" name="KodeOPD" required value="' + C.esc(o.KodeOPD || '') + '" placeholder="03.01.01"></div>' +
+            '<div class="field"><label>Singkatan</label><input class="input" name="Singkatan" value="' + C.esc(o.Singkatan || '') + '" placeholder="Otomatis jika kosong"></div>' +
+          '</div>' +
+          '<div class="field"><label>Nama SKPD *</label><input class="input" name="NamaOPD" required value="' + C.esc(o.NamaOPD || '') + '" placeholder="Nama lengkap dinas / badan"></div>' +
+          '<div style="padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">' +
+            '<div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;">Pengguna Barang (Kepala SKPD)</div>' +
+            '<div class="field"><label>Nama Jabatan</label><input class="input" name="NamaJabatan" value="' + C.esc(o.NamaJabatan || '') + '" placeholder="Kepala Dinas ..."></div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>Nama Pengguna Barang</label><input class="input" name="KepalaOPD" value="' + C.esc(o.KepalaOPD || '') + '"></div>' +
+              '<div class="field"><label>Nip Pengguna Barang</label><input class="input mono" name="NIPKepala" value="' + C.esc(o.NIPKepala || '') + '"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">' +
+            '<div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;">Pengelola Barang</div>' +
+            '<div class="field"><label>Nama Jabatan Pengelola Barang</label><input class="input" name="JabatanPengelolaBarang" value="' + C.esc(o.JabatanPengelolaBarang || '') + '" placeholder="Sekretaris Daerah selaku Pengelola Barang"></div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>Nama Pengelola Barang</label><input class="input" name="NamaPengelolaBarang" value="' + C.esc(o.NamaPengelolaBarang || '') + '"></div>' +
+              '<div class="field"><label>NIP Pengelola Barang</label><input class="input mono" name="NIPPengelolaBarang" value="' + C.esc(o.NIPPengelolaBarang || '') + '"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">' +
+            '<button type="button" class="btn btn-outline" id="btnCancelSkpdModal">Batal</button>' +
+            '<button type="submit" class="btn btn-primary">' + (isEdit ? 'Simpan Perubahan SKPD' : 'Tambah SKPD') + '</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>' +
+    '</div>';
+    const close = function () { modal.innerHTML = ''; };
+    document.getElementById('btnCloseSkpdModal').onclick = close;
+    document.getElementById('btnCancelSkpdModal').onclick = close;
+    document.getElementById('skpdModalBackdrop').onclick = function (e) { if (e.target.id === 'skpdModalBackdrop') close(); };
+    document.getElementById('formSkpdModal').onsubmit = async function (e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const p = {};
+      fd.forEach(function (v, k) { p[k] = v; });
+      const res = await C.api('master.saveOpd', p);
+      if (res && res.success) {
+        C.toast(res.message);
+        close();
+        await syncBoot(true);
+        render();
+      } else {
+        C.toast((res && res.message) || 'Gagal menyimpan SKPD.', 'err');
       }
     };
   }

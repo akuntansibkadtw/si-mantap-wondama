@@ -1240,56 +1240,64 @@
       '<div style="padding:20px;">' +
         (tab === 'kodefikasi'
           ? '<div style="display:flex;flex-direction:column;gap:20px;">' +
-              (isAdmin
-                ? '<div style="padding:16px;border-radius:14px;background:var(--surface-low);border:1px solid var(--border);">' +
-                    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
-                      '<div>' +
-                        '<div class="eyebrow">Impor Master SKPD dari Excel (.xlsx)</div>' +
-                        '<h3 style="margin:2px 0;">Tambah / Perbarui Daftar SKPD via Templat Excel</h3>' +
-                        '<div style="font-size:12px;color:var(--text-muted);">Kolom templat: <code>Nomor</code>, <code>Kode SKPD</code>, <code>Nama SKPD</code>, <code>Nama Jabatan</code>, <code>Nama Pengguna Barang</code>, <code>Nip Pengguna Barang</code>, <code>Nama Jabatan Pengelola Barang</code>, <code>Nama Pengelola Barang</code>, <code>NIP Pengelola Barang</code>.</div>' +
+              '<div style="padding:16px;border-radius:14px;background:var(--surface-low);border:1px solid var(--border);">' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
+                  '<div>' +
+                    '<div class="eyebrow">Impor &amp; Kelola Master SKPD (.xlsx)</div>' +
+                    '<h3 style="margin:2px 0;">Tambah / Perbarui Daftar SKPD via Templat Excel</h3>' +
+                    '<div style="font-size:12px;color:var(--text-muted);">Kolom templat: <code>Nomor</code>, <code>Kode SKPD</code>, <code>Nama SKPD</code>, <code>Nama Jabatan</code>, <code>Nama Pengguna Barang</code>, <code>Nip Pengguna Barang</code>, <code>Nama Jabatan Pengelola Barang</code>, <code>Nama Pengelola Barang</code>, <code>NIP Pengelola Barang</code>.</div>' +
+                  '</div>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                    '<a href="assets/templat_impor_skpd_si_mantap.xlsx" download="templat_impor_skpd_si_mantap.xlsx" class="btn btn-outline btn-sm" id="btnDownloadSkpdTpl">' + C.ico('download', 15) + ' Unduh Templat Excel SKPD (.xlsx)</a>' +
+                    '<button type="button" class="btn btn-primary btn-sm" id="btnAddSkpdModal">' + C.ico('plus', 15) + ' Tambah SKPD</button>' +
+                  '</div>' +
+                '</div>' +
+                (!isAdmin && !C.Sesi.demoMode
+                  ? '<div style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px;">Anda login sebagai <strong>Pengurus Barang OPD</strong>. Templat dapat diunduh langsung; perubahan/hapus Master SKPD di server membutuhkan akun <strong>Verifikator BPKAD / Superadmin</strong>.</div>'
+                  : '') +
+                '<div class="grid-2" style="align-items:end;">' +
+                  '<div class="field"><label>Pilih File Excel (.xlsx / .xls) atau CSV</label><input type="file" id="skpdImportInput" accept=".xlsx,.xls,.csv" class="input" style="padding:6px;"></div>' +
+                  '<label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 12px;background:#fff;border-radius:10px;border:1px solid var(--border);cursor:pointer;">' +
+                    '<input type="checkbox" id="skpdOverwriteCheck" ' + (state.skpdOverwrite !== false ? 'checked' : '') + '>' +
+                    '<span>Perbarui pejabat/nama jika Kode SKPD sudah terdaftar</span>' +
+                  '</label>' +
+                '</div>' +
+                ((state.skpdImportErrors && state.skpdImportErrors.length)
+                  ? '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12px;"><strong>Catatan Validasi (' + state.skpdImportErrors.length + '):</strong><br>' + state.skpdImportErrors.slice(0, 8).map(esc).join('<br>') + '</div>'
+                  : '') +
+                ((state.skpdImportPreview && state.skpdImportPreview.length)
+                  ? '<div style="margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;">' +
+                      '<div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+                        '<strong>Pratinjau Impor SKPD: ' + state.skpdImportPreview.length + ' baris siap disimpan</strong>' +
+                        '<button type="button" class="btn btn-primary btn-sm" id="btnRunSkpdImport">' + C.ico('upload', 15) + ' Impor ' + state.skpdImportPreview.length + ' SKPD ke Database</button>' +
                       '</div>' +
-                      '<button type="button" class="btn btn-outline btn-sm" id="btnDownloadSkpdTpl">' + C.ico('download', 15) + ' Unduh Templat Excel SKPD (.xlsx)</button>' +
-                    '</div>' +
-                    '<div class="grid-2" style="align-items:end;">' +
-                      '<div class="field"><label>Pilih File Excel (.xlsx / .xls) atau CSV</label><input type="file" id="skpdImportInput" accept=".xlsx,.xls,.csv" class="input" style="padding:6px;"></div>' +
-                      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 12px;background:#fff;border-radius:10px;border:1px solid var(--border);cursor:pointer;">' +
-                        '<input type="checkbox" id="skpdOverwriteCheck" ' + (state.skpdOverwrite !== false ? 'checked' : '') + '>' +
-                        '<span>Perbarui pejabat/nama jika Kode SKPD sudah terdaftar</span>' +
-                      '</label>' +
-                    '</div>' +
-                    ((state.skpdImportErrors && state.skpdImportErrors.length)
-                      ? '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:12px;"><strong>Catatan Validasi (' + state.skpdImportErrors.length + '):</strong><br>' + state.skpdImportErrors.slice(0, 8).map(esc).join('<br>') + '</div>'
-                      : '') +
-                    ((state.skpdImportPreview && state.skpdImportPreview.length)
-                      ? '<div style="margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;">' +
-                          '<div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
-                            '<strong>Pratinjau Impor SKPD: ' + state.skpdImportPreview.length + ' baris siap disimpan</strong>' +
-                            '<button type="button" class="btn btn-primary btn-sm" id="btnRunSkpdImport">' + C.ico('upload', 15) + ' Impor ' + state.skpdImportPreview.length + ' SKPD ke Database</button>' +
-                          '</div>' +
-                          '<div class="table-wrap" style="max-height:240px;overflow-y:auto;"><table class="data-table"><thead><tr><th>No</th><th>Kode SKPD</th><th>Nama SKPD</th><th>Pengguna Barang</th><th>Pengelola Barang</th><th>Aksi</th></tr></thead><tbody>' +
-                            state.skpdImportPreview.slice(0, 30).map(function (r) {
-                              return '<tr>' +
-                                '<td class="mono">' + esc(r.Nomor) + '</td>' +
-                                '<td class="mono">' + esc(r.KodeSKPD) + '</td>' +
-                                '<td><strong>' + esc(r.NamaSKPD) + '</strong></td>' +
-                                '<td style="font-size:12px;"><div>' + esc(r.NamaJabatan || '-') + '</div><strong>' + esc(r.NamaPenggunaBarang || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(r.NipPenggunaBarang || '-') + '</div></td>' +
-                                '<td style="font-size:12px;"><div>' + esc(r.NamaJabatanPengelolaBarang || '-') + '</div><strong>' + esc(r.NamaPengelolaBarang || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(r.NIPPengelolaBarang || '-') + '</div></td>' +
-                                '<td><span class="badge ' + (r._exists ? 'badge-info' : 'badge-valid') + '">' + (r._exists ? 'Update' : 'Baru') + '</span></td>' +
-                              '</tr>';
-                            }).join('') +
-                          '</tbody></table></div>' +
-                        '</div>'
-                      : '') +
-                  '</div>'
-                : '') +
+                      '<div class="table-wrap" style="max-height:240px;overflow-y:auto;"><table class="data-table"><thead><tr><th>No</th><th>Kode SKPD</th><th>Nama SKPD</th><th>Pengguna Barang</th><th>Pengelola Barang</th><th>Aksi</th></tr></thead><tbody>' +
+                        state.skpdImportPreview.slice(0, 30).map(function (r) {
+                          return '<tr>' +
+                            '<td class="mono">' + esc(r.Nomor) + '</td>' +
+                            '<td class="mono">' + esc(r.KodeSKPD) + '</td>' +
+                            '<td><strong>' + esc(r.NamaSKPD) + '</strong></td>' +
+                            '<td style="font-size:12px;"><div>' + esc(r.NamaJabatan || '-') + '</div><strong>' + esc(r.NamaPenggunaBarang || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(r.NipPenggunaBarang || '-') + '</div></td>' +
+                            '<td style="font-size:12px;"><div>' + esc(r.NamaJabatanPengelolaBarang || '-') + '</div><strong>' + esc(r.NamaPengelolaBarang || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(r.NIPPengelolaBarang || '-') + '</div></td>' +
+                            '<td><span class="badge ' + (r._exists ? 'badge-info' : 'badge-valid') + '">' + (r._exists ? 'Update' : 'Baru') + '</span></td>' +
+                          '</tr>';
+                        }).join('') +
+                      '</tbody></table></div>' +
+                    '</div>'
+                  : '') +
+              '</div>' +
               '<div><h3 style="margin:0 0 10px;">Daftar SKPD / OPD Terdaftar (' + opds.length + ')</h3>' +
-                '<div class="table-wrap" style="max-height:360px;overflow-y:auto;"><table class="data-table"><thead><tr><th>ID &amp; Kode SKPD</th><th>Nama SKPD</th><th>Pengguna Barang (Kepala SKPD)</th><th>Pengelola Barang</th></tr></thead><tbody>' +
+                '<div class="table-wrap" style="max-height:380px;overflow-y:auto;"><table class="data-table"><thead><tr><th>ID &amp; Kode SKPD</th><th>Nama SKPD</th><th>Pengguna Barang (Kepala SKPD)</th><th>Pengelola Barang</th><th>Aksi</th></tr></thead><tbody>' +
                   opds.map(function (o) {
                     return '<tr>' +
                       '<td><span class="mono" style="font-weight:700;">' + esc(o.OpdID) + '</span><div class="mono" style="font-size:11.5px;color:var(--text-muted);">' + esc(o.KodeOPD || '-') + '</div></td>' +
                       '<td><strong>' + esc(o.NamaOPD) + '</strong><div style="font-size:11.5px;color:var(--primary);font-weight:600;">' + esc(o.Singkatan) + '</div></td>' +
                       '<td style="font-size:12px;"><div>' + esc(o.NamaJabatan || '-') + '</div><strong>' + esc(o.KepalaOPD || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(o.NIPKepala || '-') + '</div></td>' +
                       '<td style="font-size:12px;"><div>' + esc(o.JabatanPengelolaBarang || '-') + '</div><strong>' + esc(o.NamaPengelolaBarang || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(o.NIPPengelolaBarang || '-') + '</div></td>' +
+                      '<td><div style="display:flex;gap:6px;">' +
+                        '<button type="button" class="btn btn-sm btn-soft" data-action="edit-skpd" data-id="' + esc(o.OpdID) + '">Edit</button>' +
+                        '<button type="button" class="btn btn-sm btn-danger" data-action="del-skpd" data-id="' + esc(o.OpdID) + '">Hapus</button>' +
+                      '</div></td>' +
                     '</tr>';
                   }).join('') +
                 '</tbody></table></div>' +

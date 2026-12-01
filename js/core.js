@@ -317,20 +317,30 @@
     _data: null,
     init: function () {
       if (this._data) return this._data;
+      const defaultOpds = [
+        { OpdID: 'OPD-01', KodeOPD: '01.01.01', NamaOPD: 'Badan Pengelola Keuangan dan Aset Daerah', Singkatan: 'BPKAD', Distrik: 'Rasiei', KepalaOPD: 'Kepala BPKAD Teluk Wondama', NIPKepala: '197605122003121004', Status: 'Aktif', Nomor: '1', NamaJabatan: 'Kepala Badan Pengelola Keuangan dan Aset Daerah', JabatanPengelolaBarang: 'Sekretaris Daerah selaku Pengelola Barang', NamaPengelolaBarang: 'Sekretaris Daerah Kab. Teluk Wondama', NIPPengelolaBarang: '197403101999031003' },
+        { OpdID: 'OPD-02', KodeOPD: '02.01.01', NamaOPD: 'Dinas Pendidikan, Kepemudaan dan Olahraga', Singkatan: 'Disdikpora', Distrik: 'Wasior', KepalaOPD: 'Kepala Dinas Disdikpora', NIPKepala: '197808142005011008', Status: 'Aktif', Nomor: '2', NamaJabatan: 'Kepala Dinas Pendidikan, Kepemudaan dan Olahraga', JabatanPengelolaBarang: 'Sekretaris Daerah selaku Pengelola Barang', NamaPengelolaBarang: 'Sekretaris Daerah Kab. Teluk Wondama', NIPPengelolaBarang: '197403101999031003' },
+        { OpdID: 'OPD-03', KodeOPD: '02.02.01', NamaOPD: 'Dinas Kesehatan & RSUD Alberth Torey', Singkatan: 'Dinkes', Distrik: 'Wasior', KepalaOPD: 'Kepala Dinas Kesehatan', NIPKepala: '198002202006042009', Status: 'Aktif', Nomor: '3', NamaJabatan: 'Kepala Dinas Kesehatan', JabatanPengelolaBarang: 'Sekretaris Daerah selaku Pengelola Barang', NamaPengelolaBarang: 'Sekretaris Daerah Kab. Teluk Wondama', NIPPengelolaBarang: '197403101999031003' },
+        { OpdID: 'OPD-04', KodeOPD: '02.03.01', NamaOPD: 'Dinas Pekerjaan Umum dan Penataan Ruang', Singkatan: 'Dinas PUPR', Distrik: 'Rasiei', KepalaOPD: 'Kepala Dinas PUPR', NIPKepala: '197711032004011005', Status: 'Aktif', Nomor: '4', NamaJabatan: 'Kepala Dinas Pekerjaan Umum dan Penataan Ruang', JabatanPengelolaBarang: 'Sekretaris Daerah selaku Pengelola Barang', NamaPengelolaBarang: 'Sekretaris Daerah Kab. Teluk Wondama', NIPPengelolaBarang: '197403101999031003' },
+        { OpdID: 'OPD-05', KodeOPD: '04.01.01', NamaOPD: 'Sekretariat Daerah Kabupaten Teluk Wondama', Singkatan: 'Setda', Distrik: 'Rasiei', KepalaOPD: 'Sekretaris Daerah', NIPKepala: '197403101999031003', Status: 'Aktif', Nomor: '5', NamaJabatan: 'Sekretaris Daerah Kabupaten Teluk Wondama', JabatanPengelolaBarang: 'Sekretaris Daerah selaku Pengelola Barang', NamaPengelolaBarang: 'Sekretaris Daerah Kab. Teluk Wondama', NIPPengelolaBarang: '197403101999031003' }
+      ];
       const saved = Store.get('simdb');
       if (saved && saved.v) {
+        (saved.v.opds || []).forEach(function (o) {
+          const def = defaultOpds.find(function (x) { return x.OpdID === o.OpdID; });
+          if (def) {
+            if (!o.NamaJabatan) o.NamaJabatan = def.NamaJabatan;
+            if (!o.JabatanPengelolaBarang) o.JabatanPengelolaBarang = def.JabatanPengelolaBarang;
+            if (!o.NamaPengelolaBarang) o.NamaPengelolaBarang = def.NamaPengelolaBarang;
+            if (!o.NIPPengelolaBarang) o.NIPPengelolaBarang = def.NIPPengelolaBarang;
+          }
+        });
         this._data = saved.v;
         return this._data;
       }
       const now = new Date().toISOString();
       this._data = {
-        opds: [
-          { OpdID: 'OPD-01', KodeOPD: '01.01.01', NamaOPD: 'Badan Pengelola Keuangan dan Aset Daerah', Singkatan: 'BPKAD', Distrik: 'Rasiei', KepalaOPD: 'Kepala BPKAD Teluk Wondama', NIPKepala: '197605122003121004', Status: 'Aktif' },
-          { OpdID: 'OPD-02', KodeOPD: '02.01.01', NamaOPD: 'Dinas Pendidikan, Kepemudaan dan Olahraga', Singkatan: 'Disdikpora', Distrik: 'Wasior', KepalaOPD: 'Kepala Dinas Disdikpora', NIPKepala: '197808142005011008', Status: 'Aktif' },
-          { OpdID: 'OPD-03', KodeOPD: '02.02.01', NamaOPD: 'Dinas Kesehatan & RSUD Alberth Torey', Singkatan: 'Dinkes', Distrik: 'Wasior', KepalaOPD: 'Kepala Dinas Kesehatan', NIPKepala: '198002202006042009', Status: 'Aktif' },
-          { OpdID: 'OPD-04', KodeOPD: '02.03.01', NamaOPD: 'Dinas Pekerjaan Umum dan Penataan Ruang', Singkatan: 'Dinas PUPR', Distrik: 'Rasiei', KepalaOPD: 'Kepala Dinas PUPR', NIPKepala: '197711032004011005', Status: 'Aktif' },
-          { OpdID: 'OPD-05', KodeOPD: '04.01.01', NamaOPD: 'Sekretariat Daerah Kabupaten Teluk Wondama', Singkatan: 'Setda', Distrik: 'Rasiei', KepalaOPD: 'Sekretaris Daerah', NIPKepala: '197403101999031003', Status: 'Aktif' }
-        ],
+        opds: defaultOpds,
         kodefikasi: [
           { KodeBarang: '1.3.1.01.01.001', GolonganKIB: 'KIB A', Bidang: 'Tanah', Kelompok: 'Tanah Persil', SubKelompok: 'Tanah Bangunan Pemerintah', Uraian: 'Tanah Bangunan Kantor Pemerintah', UmurEkonomis: 0 },
           { KodeBarang: '1.3.2.01.01.001', GolonganKIB: 'KIB B', Bidang: 'Peralatan dan Mesin', Kelompok: 'Alat Besar', SubKelompok: 'Alat Bantu', Uraian: 'Generator Set (Genset) Kapasitas Besar', UmurEkonomis: 8 },
@@ -522,6 +532,51 @@
         addLog('OPD.IMPORT', 'MasterOPD', '', 'Impor SKPD: +' + ins + ' baru, ~' + upd + ' update (Simulasi)');
         this.save();
         return { success: true, data: { inserted: ins, updated: upd, skipped: skp, skippedDetails: [] }, message: ins + ' SKPD baru ditambahkan, ' + upd + ' diperbarui (Simulasi).' };
+      }
+      if (action === 'master.saveOpd') {
+        const nama = String(d.NamaOPD || d.NamaSKPD || '').trim();
+        const kode = String(d.KodeOPD || d.KodeSKPD || '').trim();
+        if (!nama) return { success: false, message: 'Nama SKPD wajib diisi.' };
+        let opdId = String(d.OpdID || '').trim();
+        let existing = opdId ? db.opds.find(function (o) { return o.OpdID === opdId; }) : null;
+        if (!opdId) {
+          let maxN = db.opds.reduce(function (m, o) {
+            const mt = /^OPD-(\d+)$/i.exec(String(o.OpdID || ''));
+            return mt ? Math.max(m, Number(mt[1])) : m;
+          }, 0);
+          opdId = 'OPD-' + String(maxN + 1).padStart(2, '0');
+        }
+        const rec = {
+          OpdID: opdId,
+          KodeOPD: kode,
+          NamaOPD: nama,
+          Singkatan: String(d.Singkatan || '').trim() || nama.split(/\s+/).slice(0, 3).map(function (w) { return w[0]; }).join('').toUpperCase(),
+          Distrik: String(d.Distrik || 'Rasiei').trim(),
+          KepalaOPD: String(d.KepalaOPD || d.NamaPenggunaBarang || '').trim(),
+          NIPKepala: String(d.NIPKepala || d.NipPenggunaBarang || '').replace(/[^0-9]/g, ''),
+          Status: String(d.Status || 'Aktif').trim(),
+          Nomor: String(d.Nomor || '').trim(),
+          NamaJabatan: String(d.NamaJabatan || '').trim(),
+          JabatanPengelolaBarang: String(d.JabatanPengelolaBarang || d.NamaJabatanPengelolaBarang || '').trim(),
+          NamaPengelolaBarang: String(d.NamaPengelolaBarang || '').trim(),
+          NIPPengelolaBarang: String(d.NIPPengelolaBarang || '').replace(/[^0-9]/g, '')
+        };
+        if (existing) Object.assign(existing, rec);
+        else db.opds.push(rec);
+        addLog('OPD.SAVE', 'MasterOPD:' + opdId, opdId, (existing ? 'Edit ' : 'Tambah ') + nama);
+        this.save();
+        return { success: true, data: { opd: rec }, message: 'Data SKPD berhasil ' + (existing ? 'diperbarui (Simulasi).' : 'ditambahkan (Simulasi).') };
+      }
+      if (action === 'master.deleteOpd') {
+        const opdId = String(d.opdId || d.OpdID || '').trim();
+        const used = db.assets.filter(function (a) { return a.OpdID === opdId; });
+        if (used.length) return { success: false, message: 'SKPD tidak dapat dihapus karena masih memiliki ' + used.length + ' aset BMD terdaftar.' };
+        const idx = db.opds.findIndex(function (o) { return o.OpdID === opdId; });
+        if (idx === -1) return { success: false, message: 'SKPD tidak ditemukan.' };
+        const del = db.opds.splice(idx, 1)[0];
+        addLog('OPD.DELETE', 'MasterOPD:' + opdId, opdId, 'Hapus ' + del.NamaOPD);
+        this.save();
+        return { success: true, data: { deletedOpdId: opdId }, message: 'SKPD ' + del.NamaOPD + ' berhasil dihapus (Simulasi).' };
       }
       if (action === 'verif.decide') {
         const a = db.assets.find(function (x) { return x.AsetID === d.asetId; });
