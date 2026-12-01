@@ -182,7 +182,7 @@
         const r = state.loginRole || 'operator';
         const profiles = {
           operator: { email: 'operator.disdik@wondamakab.go.id', role: 'operator', nama: 'Yohanes Koromat, S.Pd', opdId: 'OPD-02' },
-          verifikator: { email: 'admin.bpkad@wondamakab.go.id', role: 'verifikator', nama: 'Marinus Rumbiak, SE', opdId: 'OPD-01' },
+          verifikator: { email: 'admin.bpkad@wondamakab.go.id', role: 'verifikator', nama: 'PUSPLA R. KABIAY, S. Sos., Msi', opdId: 'OPD-01' },
           pimpinan: { email: 'pimpinan@wondamakab.go.id', role: 'pimpinan', nama: 'Kepala BPKAD Teluk Wondama', opdId: 'OPD-01' }
         };
         C.Sesi.save('SIM-TOKEN-' + r, profiles[r], true);
@@ -842,12 +842,52 @@
       const p = {}; fd.forEach(function (v, k) { p[k] = v; });
       const res = await C.api('user.save', p);
       if (res && res.success) {
+        if (C.Sesi.me && p.Email && C.Sesi.me.email.toLowerCase() === String(p.Email).trim().toLowerCase() && p.NamaLengkap) {
+          C.Sesi.me.nama = String(p.NamaLengkap).trim();
+          C.Sesi.save(C.Sesi.token, C.Sesi.me, C.Sesi.demoMode);
+        }
         C.toast(res.message);
         const r = await C.api('user.list', {});
         if (r && r.success) state.users = r.data.users || [];
         render();
       } else C.toast((res && res.message) || 'Gagal menyimpan pengguna.', 'err');
     };
+
+    const btnResetUser = document.getElementById('btnResetUserForm');
+    if (btnResetUser && fUser) btnResetUser.onclick = function () { fUser.reset(); };
+
+    document.querySelectorAll('[data-action="edit-user"]').forEach(function (btn) {
+      btn.onclick = function () {
+        if (!fUser) return;
+        const email = btn.getAttribute('data-email');
+        const u = (state.users || []).find(function (x) { return String(x.Email || '').toLowerCase() === String(email || '').toLowerCase(); });
+        if (!u) return;
+        fUser.elements.Email.value = u.Email || '';
+        fUser.elements.NamaLengkap.value = u.NamaLengkap || '';
+        fUser.elements.NIP.value = u.NIP || '';
+        fUser.elements.Role.value = u.Role || 'operator';
+        fUser.elements.OpdID.value = u.OpdID || 'OPD-01';
+        fUser.elements.NoWA.value = u.NoWA || '';
+        fUser.elements.Status.value = u.Status || 'Aktif';
+        fUser.elements.NamaLengkap.focus();
+        C.toast('Mengedit pengguna ' + (u.NamaLengkap || u.Email));
+      };
+    });
+
+    document.querySelectorAll('[data-action="del-user"]').forEach(function (btn) {
+      btn.onclick = async function () {
+        const email = btn.getAttribute('data-email');
+        const userId = btn.getAttribute('data-id');
+        if (!confirm('Hapus pengguna "' + email + '" dari daftar akses?')) return;
+        const res = await C.api('user.delete', { email: email, userId: userId });
+        if (res && res.success) {
+          C.toast(res.message);
+          const r = await C.api('user.list', {});
+          if (r && r.success) state.users = r.data.users || [];
+          render();
+        } else C.toast((res && res.message) || 'Gagal menghapus pengguna.', 'err');
+      };
+    });
 
     const bindSecretForm = function (formId, key) {
       const f = document.getElementById(formId);

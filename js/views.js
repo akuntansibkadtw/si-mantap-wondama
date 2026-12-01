@@ -1345,10 +1345,22 @@
                   '<div class="grid-2"><div class="field"><label>Nama Lengkap *</label><input class="input" name="NamaLengkap" required></div><div class="field"><label>NIP</label><input class="input mono" name="NIP"></div></div>' +
                   '<div class="grid-2"><div class="field"><label>Peran (Role)</label><select class="select" name="Role"><option value="operator">Pengurus OPD</option><option value="verifikator">Verifikator BPKAD</option><option value="pimpinan">Pimpinan / Pengawas</option>' + (isSA ? '<option value="superadmin">Superadmin BMD</option>' : '') + '</select></div><div class="field"><label>OPD</label><select class="select" name="OpdID">' + opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '">' + esc(o.Singkatan) + '</option>'; }).join('') + '</select></div></div>' +
                   '<div class="grid-2"><div class="field"><label>No. WhatsApp (08...)</label><input class="input mono" name="NoWA" placeholder="08..."></div><div class="field"><label>Status</label><select class="select" name="Status"><option>Aktif</option><option>Nonaktif</option></select></div></div>' +
-                  '<button type="submit" class="btn btn-primary">Simpan Pengguna</button>' +
+                  '<div style="display:flex;gap:8px;"><button type="submit" class="btn btn-primary" style="flex:1;">Simpan Pengguna</button><button type="button" id="btnResetUserForm" class="btn btn-outline">Reset</button></div>' +
                 '</form>' +
-                '<div class="col-7 table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Email &amp; Nama</th><th>Role</th><th>OPD</th><th>Status</th></tr></thead><tbody>' +
-                  users.map(function (u, idx) { return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td><strong>' + esc(u.NamaLengkap) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(u.Email) + '</div></td><td>' + esc(u.Role) + '</td><td>' + esc(u.OpdID) + '</td><td><span class="badge ' + (u.Status === 'Aktif' ? 'badge-valid' : 'badge-fix') + '">' + esc(u.Status) + '</span></td></tr>'; }).join('') +
+                '<div class="col-7 table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Email &amp; Nama</th><th>Role</th><th>OPD</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+                  users.map(function (u, idx) {
+                    return '<tr>' +
+                      '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
+                      '<td><strong>' + esc(u.NamaLengkap) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(u.Email) + '</div></td>' +
+                      '<td>' + esc(u.Role) + '</td>' +
+                      '<td>' + esc(u.OpdID) + '</td>' +
+                      '<td><span class="badge ' + (u.Status === 'Aktif' ? 'badge-valid' : 'badge-fix') + '">' + esc(u.Status) + '</span></td>' +
+                      '<td><div style="display:flex;gap:6px;">' +
+                        '<button type="button" class="btn btn-sm btn-soft" data-action="edit-user" data-email="' + esc(u.Email) + '">Edit</button>' +
+                        '<button type="button" class="btn btn-sm btn-danger" data-action="del-user" data-email="' + esc(u.Email) + '" data-id="' + esc(u.UserID || '') + '">Hapus</button>' +
+                      '</div></td>' +
+                    '</tr>';
+                  }).join('') +
                 '</tbody></table></div>' +
               '</div>'
             : tab === 'rahasia'

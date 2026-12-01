@@ -70,6 +70,7 @@
     load: function () {
       const s = Store.get('sesi');
       if (s && s.v && s.v.token && s.v.me) {
+        if (s.v.me.nama === 'Marinus Rumbiak, SE') s.v.me.nama = 'PUSPLA R. KABIAY, S. Sos., Msi';
         this.token = s.v.token;
         this.me = s.v.me;
         this.demoMode = !!s.v.demoMode;
@@ -338,6 +339,12 @@
             if (!o.NIPPengelolaBarang) o.NIPPengelolaBarang = def.NIPPengelolaBarang;
           }
         });
+        (saved.v.users || []).forEach(function (u) {
+          if (u.NamaLengkap === 'Marinus Rumbiak, SE') u.NamaLengkap = 'PUSPLA R. KABIAY, S. Sos., Msi';
+        });
+        (saved.v.assets || []).forEach(function (a) {
+          if (a.NamaPengguna === 'Marinus Rumbiak, SE') a.NamaPengguna = 'PUSPLA R. KABIAY, S. Sos., Msi';
+        });
         this._data = saved.v;
         return this._data;
       }
@@ -363,7 +370,7 @@
         },
         assets: [
           { AsetID: 'AST-WND001', NoRegistrasi: '2024-KIBB-00412', KodeBarang: '1.3.2.02.01.002', GolonganKIB: 'KIB B', NamaBarang: 'Kendaraan Bermotor Penumpang (Double Cabin 4x4)', MerkTipe: 'Toyota Hilux 2.4 V AT', UkuranCC: '2393 cc', Bahan: 'Baja / Logam', NoSeriIdentitas: 'MHF21K820P89 / PB 1024 WX', TahunPerolehan: 2024, AsalUsul: 'APBD', NilaiPerolehan: 485000000, NilaiBuku: 415714286, OpdID: 'OPD-02', UnitKerja: 'Sekretariat Disdikpora', Ruangan: 'Pool Garasi Dinas', Alamat: 'Jl. Raya Wasior, Teluk Wondama', KoordinatGPS: '-2.748128, 134.502941', NamaPengguna: 'Yohanes Koromat, S.Pd', NipPengguna: '198504122010011005', JabatanPengguna: 'Kasubag Umum & Perlengkapan', DasarPenggunaan: 'BAST No. 028/112/DISDIK/2024', Kondisi: 'Baik', StatusPenggunaan: 'Digunakan Sendiri untuk Tugas & Fungsi', StatusValidasi: 'Menunggu Verifikasi', Terkunci: 'TIDAK', FotoURL: 'assets/samples/hilux-depan.jpg', DokumenURL: 'BAST_Hilux_PB1024WX_2024.pdf', CatatanVerifikator: '', KodeQR: 'WND-AST-WND001', HmacQR: 'SIM-9F42A8C1E70B', DibuatOleh: 'operator.disdik@wondamakab.go.id', DibuatPada: now, DiperbaruiPada: now },
-          { AsetID: 'AST-WND002', NoRegistrasi: '2023-KIBB-00108', KodeBarang: '1.3.2.10.01.002', GolonganKIB: 'KIB B', NamaBarang: 'Workstation Pengelola Keuangan & SIMDA', MerkTipe: 'Lenovo ThinkCentre M70q', UkuranCC: 'Core i7 / 16GB RAM', Bahan: 'Elektronik / Logam', NoSeriIdentitas: 'SN-PF38X912', TahunPerolehan: 2023, AsalUsul: 'APBD', NilaiPerolehan: 24500000, NilaiBuku: 14700000, OpdID: 'OPD-01', UnitKerja: 'Bidang Aset Daerah', Ruangan: 'Ruang Verifikasi BMD', Alamat: 'Kompleks Kantor Bupati Bukit Rasiei', KoordinatGPS: '-2.761104, 134.518820', NamaPengguna: 'Marinus Rumbiak, SE', NipPengguna: '198207192008011003', JabatanPengguna: 'Analis Pengelolaan BMD', DasarPenggunaan: 'BAST No. 011/045/BPKAD/2023', Kondisi: 'Baik', StatusPenggunaan: 'Digunakan Sendiri untuk Tugas & Fungsi', StatusValidasi: 'Tervalidasi', Terkunci: 'YA', FotoURL: 'assets/samples/workstation-simda.jpg', DokumenURL: 'BAST_Workstation_BPKAD_2023.pdf', CatatanVerifikator: 'Tervalidasi sesuai Permendagri 7/2024', KodeQR: 'WND-AST-WND002', HmacQR: 'SIM-4B81D3E9120A', DibuatOleh: 'admin.bpkad@wondamakab.go.id', DibuatPada: now, DiperbaruiPada: now, DivalidasiOleh: 'admin.bpkad@wondamakab.go.id', DivalidasiPada: now },
+          { AsetID: 'AST-WND002', NoRegistrasi: '2023-KIBB-00108', KodeBarang: '1.3.2.10.01.002', GolonganKIB: 'KIB B', NamaBarang: 'Workstation Pengelola Keuangan & SIMDA', MerkTipe: 'Lenovo ThinkCentre M70q', UkuranCC: 'Core i7 / 16GB RAM', Bahan: 'Elektronik / Logam', NoSeriIdentitas: 'SN-PF38X912', TahunPerolehan: 2023, AsalUsul: 'APBD', NilaiPerolehan: 24500000, NilaiBuku: 14700000, OpdID: 'OPD-01', UnitKerja: 'Bidang Aset Daerah', Ruangan: 'Ruang Verifikasi BMD', Alamat: 'Kompleks Kantor Bupati Bukit Rasiei', KoordinatGPS: '-2.761104, 134.518820', NamaPengguna: 'PUSPLA R. KABIAY, S. Sos., Msi', NipPengguna: '198207192008011003', JabatanPengguna: 'Analis Pengelolaan BMD', DasarPenggunaan: 'BAST No. 011/045/BPKAD/2023', Kondisi: 'Baik', StatusPenggunaan: 'Digunakan Sendiri untuk Tugas & Fungsi', StatusValidasi: 'Tervalidasi', Terkunci: 'YA', FotoURL: 'assets/samples/workstation-simda.jpg', DokumenURL: 'BAST_Workstation_BPKAD_2023.pdf', CatatanVerifikator: 'Tervalidasi sesuai Permendagri 7/2024', KodeQR: 'WND-AST-WND002', HmacQR: 'SIM-4B81D3E9120A', DibuatOleh: 'admin.bpkad@wondamakab.go.id', DibuatPada: now, DiperbaruiPada: now, DivalidasiOleh: 'admin.bpkad@wondamakab.go.id', DivalidasiPada: now },
           { AsetID: 'AST-WND003', NoRegistrasi: '2022-KIBC-00019', KodeBarang: '1.3.3.01.01.010', GolonganKIB: 'KIB C', NamaBarang: 'Gedung Laboratorium Komputer SMPN 1 Wasior', MerkTipe: 'Konstruksi Beton Bertulang 1 Lantai', UkuranCC: '144 m2', Bahan: 'Beton / Baja Ringan', NoSeriIdentitas: 'IMB-2022-WND-091', TahunPerolehan: 2022, AsalUsul: 'APBD', NilaiPerolehan: 1250000000, NilaiBuku: 1150000000, OpdID: 'OPD-02', UnitKerja: 'SMPN 1 Wasior', Ruangan: 'Kompleks Lab Barat', Alamat: 'Distrik Wasior', KoordinatGPS: '-2.739210, 134.499110', NamaPengguna: 'Mince Wanma, M.Pd', NipPengguna: '197905142006042012', JabatanPengguna: 'Kepala Sekolah SMPN 1 Wasior', DasarPenggunaan: 'SK Penetapan Status 2022', Kondisi: 'Baik', StatusPenggunaan: 'Digunakan Sendiri untuk Tugas & Fungsi', StatusValidasi: 'Tervalidasi', Terkunci: 'YA', FotoURL: 'assets/samples/gedung-sekolah.jpg', DokumenURL: 'IMB_SMPN1_Wasior_2022.pdf', CatatanVerifikator: 'Lengkap dengan IMB & foto fisik', KodeQR: 'WND-AST-WND003', HmacQR: 'SIM-7E21C5A08F33', DibuatOleh: 'operator.disdik@wondamakab.go.id', DibuatPada: now, DiperbaruiPada: now, DivalidasiOleh: 'admin.bpkad@wondamakab.go.id', DivalidasiPada: now },
           { AsetID: 'AST-WND004', NoRegistrasi: '2021-KIBB-00077', KodeBarang: '1.3.2.01.01.001', GolonganKIB: 'KIB B', NamaBarang: 'Generator Set (Genset) Kantor 45 KVA', MerkTipe: 'Perkins Silent Type 45 KVA', UkuranCC: '45 KVA', Bahan: 'Baja / Besi', NoSeriIdentitas: 'GS-PRK-45-2108', TahunPerolehan: 2021, AsalUsul: 'APBD', NilaiPerolehan: 185000000, NilaiBuku: 92500000, OpdID: 'OPD-03', UnitKerja: 'RSUD Alberth Torey', Ruangan: 'Rumah Genset Utama', Alamat: 'Distrik Wasior', KoordinatGPS: '-2.742900, 134.505400', NamaPengguna: 'Dr. Samuel Torey', NipPengguna: '198103112009031002', JabatanPengguna: 'Kabag TU RSUD', DasarPenggunaan: 'BAST No. 088/RSUD/2021', Kondisi: 'Kurang Baik', StatusPenggunaan: 'Digunakan Sendiri untuk Tugas & Fungsi', StatusValidasi: 'Perlu Perbaikan', Terkunci: 'TIDAK', FotoURL: 'assets/samples/genset-rsud.jpg', DokumenURL: '', CatatanVerifikator: 'Mohon unggah foto panel meteran & dokumen servis berkala', KodeQR: 'WND-AST-WND004', HmacQR: 'SIM-2A99E4D1B811', DibuatOleh: 'operator.dinkes@wondamakab.go.id', DibuatPada: now, DiperbaruiPada: now },
           { AsetID: 'AST-WND005', NoRegistrasi: '2020-KIBA-00005', KodeBarang: '1.3.1.01.01.001', GolonganKIB: 'KIB A', NamaBarang: 'Tanah Kompleks Perkantoran Terpadu Rasiei', MerkTipe: 'Sertifikat Hak Pakai Pemkab', UkuranCC: '25.000 m2', Bahan: 'Tanah Darat', NoSeriIdentitas: 'SHP No. 26.07.01.01.4.00012', TahunPerolehan: 2020, AsalUsul: 'APBD', NilaiPerolehan: 3750000000, NilaiBuku: 3750000000, OpdID: 'OPD-05', UnitKerja: 'Bagian Umum Setda', Ruangan: 'Area Perkantoran Rasiei', Alamat: 'Bukit Rasiei - Isei', KoordinatGPS: '-2.761500, 134.519100', NamaPengguna: 'Sekretaris Daerah', NipPengguna: '197403101999031003', JabatanPengguna: 'Pengguna Barang Setda', DasarPenggunaan: 'Sertifikat BPN No. 00012', Kondisi: 'Baik', StatusPenggunaan: 'Digunakan Sendiri untuk Tugas & Fungsi', StatusValidasi: 'Tervalidasi', Terkunci: 'YA', FotoURL: 'assets/samples/gedung-sekolah.jpg', DokumenURL: 'SHP_BPN_00012_Rasiei.pdf', CatatanVerifikator: 'Sertifikat asli tersimpan di brankas BPKAD', KodeQR: 'WND-AST-WND005', HmacQR: 'SIM-8C11F7A294D0', DibuatOleh: 'admin.bpkad@wondamakab.go.id', DibuatPada: now, DiperbaruiPada: now, DivalidasiOleh: 'admin.bpkad@wondamakab.go.id', DivalidasiPada: now },
@@ -374,11 +381,11 @@
         ],
         users: [
           { UserID: 'USR-01', Email: 'operator.disdik@wondamakab.go.id', NIP: '198504122010011005', NamaLengkap: 'Yohanes Koromat, S.Pd', Jabatan: 'Pengurus Barang Disdikpora', Role: 'operator', OpdID: 'OPD-02', NoWA: '081248001122', Status: 'Aktif' },
-          { UserID: 'USR-02', Email: 'admin.bpkad@wondamakab.go.id', NIP: '198207192008011003', NamaLengkap: 'Marinus Rumbiak, SE', Jabatan: 'Verifikator Utama BMD BPKAD', Role: 'verifikator', OpdID: 'OPD-01', NoWA: '081344009988', Status: 'Aktif' },
+          { UserID: 'USR-02', Email: 'admin.bpkad@wondamakab.go.id', NIP: '198207192008011003', NamaLengkap: 'PUSPLA R. KABIAY, S. Sos., Msi', Jabatan: 'Verifikator Utama BMD BPKAD', Role: 'verifikator', OpdID: 'OPD-01', NoWA: '081344009988', Status: 'Aktif' },
           { UserID: 'USR-03', Email: 'pimpinan@wondamakab.go.id', NIP: '197403101999031003', NamaLengkap: 'Kepala BPKAD Kab. Teluk Wondama', Jabatan: 'Pengelola Barang Daerah', Role: 'pimpinan', OpdID: 'OPD-01', NoWA: '081148007700', Status: 'Aktif' }
         ],
         logs: [
-          { LogID: 'LOG-SIM001', Timestamp: now, UserEmail: 'admin.bpkad@wondamakab.go.id', UserNama: 'Marinus Rumbiak, SE', Role: 'verifikator', OpdID: 'OPD-01', Aksi: 'VERIF.DECIDE', Entitas: 'Verifikasi:AST-WND002', RefID: 'AST-WND002', Detail: 'SETUJUI aset Workstation SIMDA & Kunci Record', IntegrityHash: '9b2d8a14c7e3f10288fa41a0' },
+          { LogID: 'LOG-SIM001', Timestamp: now, UserEmail: 'admin.bpkad@wondamakab.go.id', UserNama: 'PUSPLA R. KABIAY, S. Sos., Msi', Role: 'verifikator', OpdID: 'OPD-01', Aksi: 'VERIF.DECIDE', Entitas: 'Verifikasi:AST-WND002', RefID: 'AST-WND002', Detail: 'SETUJUI aset Workstation SIMDA & Kunci Record', IntegrityHash: '9b2d8a14c7e3f10288fa41a0' },
           { LogID: 'LOG-SIM002', Timestamp: now, UserEmail: 'operator.disdik@wondamakab.go.id', UserNama: 'Yohanes Koromat, S.Pd', Role: 'operator', OpdID: 'OPD-02', Aksi: 'ASET.SUBMIT', Entitas: 'AsetBMD:AST-WND001', RefID: 'AST-WND001', Detail: 'Ajukan verifikasi Toyota Hilux Double Cabin', IntegrityHash: '4f12b9c8d0e55a71cc33019e' }
         ]
       };
@@ -663,6 +670,42 @@
       }
       if (action === 'audit.list') return { success: true, data: { logs: db.logs } };
       if (action === 'user.list') return { success: true, data: { users: db.users } };
+      if (action === 'user.save') {
+        const email = String(d.Email || '').trim().toLowerCase();
+        if (!email || email.indexOf('@') === -1) return { success: false, message: 'Email Google dinas yang valid wajib diisi.' };
+        const existing = db.users.find(function (u) { return String(u.Email || '').toLowerCase() === email; });
+        const rec = {
+          UserID: existing ? existing.UserID : ('USR-' + Math.random().toString(36).slice(2, 6).toUpperCase()),
+          Email: email,
+          NIP: String(d.NIP || '').replace(/[^0-9]/g, ''),
+          NamaLengkap: String(d.NamaLengkap || '').trim() || email,
+          Jabatan: String(d.Jabatan || (existing && existing.Jabatan) || '').trim(),
+          Role: String(d.Role || 'operator'),
+          OpdID: String(d.OpdID || 'OPD-01'),
+          NoWA: String(d.NoWA || '').trim(),
+          Status: String(d.Status || 'Aktif')
+        };
+        if (existing) Object.assign(existing, rec);
+        else db.users.push(rec);
+        addLog('USER.SAVE', 'Pengguna:' + email, rec.UserID, (existing ? 'Edit ' : 'Tambah ') + rec.NamaLengkap);
+        this.save();
+        return { success: true, data: { user: rec }, message: 'Data pengguna ' + email + ' berhasil disimpan (Simulasi).' };
+      }
+      if (action === 'user.delete') {
+        const email = String(d.email || d.Email || '').trim().toLowerCase();
+        const uid = String(d.userId || d.UserID || '').trim();
+        const idx = db.users.findIndex(function (u) {
+          return (uid && u.UserID === uid) || (email && String(u.Email || '').toLowerCase() === email);
+        });
+        if (idx === -1) return { success: false, message: 'Pengguna tidak ditemukan.' };
+        if (String(db.users[idx].Email || '').toLowerCase() === String(me.email || '').toLowerCase()) {
+          return { success: false, message: 'Tidak dapat menghapus akun yang sedang digunakan untuk login.' };
+        }
+        const del = db.users.splice(idx, 1)[0];
+        addLog('USER.DELETE', 'Pengguna:' + del.Email, del.UserID, 'Hapus pengguna ' + del.NamaLengkap);
+        this.save();
+        return { success: true, data: { deletedEmail: del.Email }, message: 'Pengguna ' + del.NamaLengkap + ' berhasil dihapus (Simulasi).' };
+      }
       if (action === 'rahasia.status') return { success: true, data: { GOOGLE_CLIENT_ID: { ada: false, samar: '' }, FONNTE_TOKEN: { ada: false, samar: '' }, EMERGENCY_USER: { ada: true, samar: 'darurat' } } };
       if (action === 'migrasi.scan') return { success: true, data: { source: { name: 'Database_BMD_Lama_Simulasi', id: 'SIM-SRC' }, dryRun: true, report: { OPD: { source: 5, inserted: 0, updated: 0, skipped: 5 }, AsetBMD: { source: 120, inserted: 114, updated: 6, skipped: 0 } }, warnings: ['Simulasi Dry-Run aktif (tidak menulis ke spreadsheet).'] } };
       if (action === 'auth.darurat' || action === 'auth.google') return { success: false, message: 'Login server tidak tersedia dalam Mode Simulasi offline. Isi GAS_URL di config.js terlebih dahulu.' };
