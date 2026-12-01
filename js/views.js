@@ -383,20 +383,24 @@
           '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Progres Pemutakhiran &amp; Kepatuhan Lintas OPD</h3><div style="font-size:12px;color:var(--text-muted);">Klik baris OPD untuk menyaring daftar aset terkait</div></div>' +
         '</div>' +
         '<div class="table-wrap">' +
-          '<table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Perangkat Daerah (OPD)</th><th>Item</th><th>Total Nilai</th><th>Valid</th><th>Tunggu</th><th>Revisi</th><th>Rasio Tertib</th></tr></thead><tbody>' +
+          '<table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Perangkat Daerah (OPD)</th><th class="num-col">Item</th><th class="num-col">Total Nilai</th><th class="num-col">Valid</th><th class="num-col">Tunggu</th><th class="num-col">Revisi</th><th class="num-col">Rasio Tertib</th></tr></thead><tbody>' +
           (sum.opdStats.length ? sum.opdStats.map(function (o, idx) {
             return '<tr style="cursor:pointer;" data-action="filter-opd-jump" data-opd="' + esc(o.opdId) + '">' +
               '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
               '<td><strong>' + esc(o.nama) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(o.namaLengkap) + '</div></td>' +
-              '<td class="tabular">' + o.count + '</td>' +
-              '<td class="tabular"><strong>' + C.rpShort(o.nilai) + '</strong></td>' +
-              '<td><span class="badge badge-valid">' + o.valid + '</span></td>' +
-              '<td><span class="badge badge-wait">' + o.menunggu + '</span></td>' +
-              '<td><span class="badge badge-fix">' + o.perbaikan + '</span></td>' +
-              '<td class="tabular"><strong>' + o.rasioValid + '%</strong></td>' +
+              '<td class="tabular num-col">' + o.count + '</td>' +
+              '<td class="tabular num-col"><strong>' + C.rp(o.nilai) + '</strong></td>' +
+              '<td class="num-col"><span class="badge badge-valid">' + o.valid + '</span></td>' +
+              '<td class="num-col"><span class="badge badge-wait">' + o.menunggu + '</span></td>' +
+              '<td class="num-col"><span class="badge badge-fix">' + o.perbaikan + '</span></td>' +
+              '<td class="tabular num-col"><strong>' + o.rasioValid + '%</strong></td>' +
             '</tr>';
           }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data aset.</td></tr>') +
-          '</tbody></table>' +
+          '</tbody>' +
+          (sum.opdStats.length
+            ? '<tfoot><tr><td colspan="2" style="text-align:right;">JUMLAH TOTAL</td><td class="num-col">' + sum.totalItem + '</td><td class="num-col">' + C.rp(sum.totalNilai) + '</td><td class="num-col">' + sum.status.tervalidasi + '</td><td class="num-col">' + sum.status.menunggu + '</td><td class="num-col">' + sum.status.perbaikan + '</td><td class="num-col">' + sum.rasioValidasi + '%</td></tr></tfoot>'
+            : '') +
+          '</table>' +
         '</div>' +
       '</div>' +
       '<div class="card col-4" style="display:flex;flex-direction:column;gap:10px;">' +
@@ -503,7 +507,7 @@
     '<div class="card card-flush">' +
       '<div class="table-wrap">' +
         '<table class="data-table"><thead><tr>' +
-          '<th style="width:36px;"><input type="checkbox" id="chkSelectAllAset"></th><th style="width:44px;text-align:center;">No</th><th>Kode / Register</th><th>Foto &amp; Nama Barang</th><th>OPD &amp; Ruangan</th><th>Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
+          '<th style="width:36px;"><input type="checkbox" id="chkSelectAllAset"></th><th style="width:44px;text-align:center;">No</th><th>Kode / Register</th><th>Foto &amp; Nama Barang</th><th>OPD &amp; Ruangan</th><th class="num-col">Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
         '</tr></thead><tbody>' +
         (list.length ? list.map(function (a, idx) {
           const opd = opdMap[a.OpdID];
@@ -519,7 +523,7 @@
               '<div><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + ' • Thn ' + esc(a.TahunPerolehan) + '</div><div style="font-size:11.5px;color:var(--primary);">Pemegang: ' + esc(a.NamaPengguna || '-') + '</div></div>' +
             '</div></td>' +
             '<td><strong>' + esc(opd ? opd.Singkatan : a.OpdID) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.UnitKerja || '') + ' — ' + esc(a.Ruangan || '-') + '</div></td>' +
-            '<td class="tabular"><strong>' + C.rp(a.NilaiPerolehan) + '</strong><div style="font-size:11px;color:var(--text-muted);">Buku: ' + C.rpShort(a.NilaiBuku) + '</div></td>' +
+            '<td class="tabular num-col"><strong>' + C.rp(a.NilaiPerolehan) + '</strong><div style="font-size:11px;color:var(--text-muted);">Buku: ' + C.rpShort(a.NilaiBuku) + '</div></td>' +
             '<td><span class="badge ' + (a.Kondisi === 'Baik' ? 'badge-valid' : a.Kondisi === 'Kurang Baik' ? 'badge-wait' : 'badge-fix') + '">' + esc(a.Kondisi) + '</span></td>' +
             '<td>' + C.statusBadge(a.StatusValidasi) + (a.CatatanVerifikator && a.StatusValidasi === 'Perlu Perbaikan' ? '<div style="font-size:11px;color:var(--danger);margin-top:3px;max-width:190px;">' + esc(a.CatatanVerifikator) + '</div>' : '') + '</td>' +
             '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
@@ -530,7 +534,15 @@
             '</div></td>' +
           '</tr>';
         }).join('') : '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data aset yang cocok dengan filter.</td></tr>') +
-        '</tbody></table>' +
+        '</tbody>' +
+        (list.length
+          ? (function () {
+              const totPer = list.reduce(function (s, a) { return s + Number(a.NilaiPerolehan || 0); }, 0);
+              const totBuku = list.reduce(function (s, a) { return s + Number(a.NilaiBuku || 0); }, 0);
+              return '<tfoot><tr><td colspan="5" style="text-align:right;">JUMLAH (' + list.length + ' aset)</td><td class="num-col"><div>' + C.rp(totPer) + '</div><div style="font-size:11px;font-weight:600;color:var(--text-muted);">Buku: ' + C.rp(totBuku) + '</div></td><td colspan="3"></td></tr></tfoot>';
+            })()
+          : '') +
+        '</table>' +
       '</div>' +
     '</div>';
   }
@@ -701,11 +713,11 @@
               '<strong>Pratinjau Data Valid: ' + preview.length + ' baris siap diimpor</strong>' +
               '<button type="button" class="btn btn-primary" id="btnRunImportBatch">' + C.ico('upload', 16) + ' Impor ' + preview.length + ' Baris ke Server</button>' +
             '</div>' +
-            '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>KodeBarang</th><th>Golongan</th><th>NoRegistrasi</th><th>NamaBarang</th><th>Tahun</th><th>NilaiPerolehan</th><th>Kondisi</th></tr></thead><tbody>' +
+            '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>KodeBarang</th><th>Golongan</th><th>NoRegistrasi</th><th>NamaBarang</th><th>Tahun</th><th class="num-col">NilaiPerolehan</th><th>Kondisi</th></tr></thead><tbody>' +
               preview.slice(0, 15).map(function (r, idx) {
-                return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td class="mono">' + esc(r.KodeBarang) + '</td><td>' + esc(r.GolonganKIB) + '</td><td class="mono">' + esc(r.NoRegistrasi) + '</td><td>' + esc(r.NamaBarang) + '</td><td>' + esc(r.TahunPerolehan) + '</td><td class="tabular">' + C.rp(r.NilaiPerolehan) + '</td><td>' + esc(r.Kondisi) + '</td></tr>';
+                return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td class="mono">' + esc(r.KodeBarang) + '</td><td>' + esc(r.GolonganKIB) + '</td><td class="mono">' + esc(r.NoRegistrasi) + '</td><td>' + esc(r.NamaBarang) + '</td><td>' + esc(r.TahunPerolehan) + '</td><td class="tabular num-col">' + C.rp(r.NilaiPerolehan) + '</td><td>' + esc(r.Kondisi) + '</td></tr>';
               }).join('') +
-            '</tbody></table></div>' +
+            '</tbody><tfoot><tr><td colspan="6" style="text-align:right;">JUMLAH TOTAL (' + preview.length + ' baris)</td><td class="num-col">' + C.rp(preview.reduce(function (s, r) { return s + Number(r.NilaiPerolehan || 0); }, 0)) + '</td><td></td></tr></tfoot></table></div>' +
           '</div>'
         : '<div style="margin-top:16px;padding:24px;text-align:center;border:1.5px dashed var(--border);border-radius:12px;color:var(--text-muted);">Belum ada berkas dipilih. Gunakan templat CSV standar dengan kolom: <code>KodeBarang, GolonganKIB, NoRegistrasi, NamaBarang, MerkTipe, TahunPerolehan, NilaiPerolehan, Ruangan, NamaPengguna, NipPengguna, Kondisi</code>.</div>') +
     '</div>';
@@ -864,19 +876,23 @@
               '</tr>';
             }).join('') : '<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text-muted);">Tidak ada usulan perubahan yang menunggu persetujuan.</td></tr>') +
           '</tbody></table></div>'
-        : '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Register &amp; Kode</th><th>Nama Aset</th><th>OPD</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+        : '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Register &amp; Kode</th><th>Nama Aset</th><th>OPD</th><th class="num-col">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
             (rows.length ? rows.map(function (a, idx) {
               return '<tr>' +
                 '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
                 '<td class="mono"><strong>' + esc(a.NoRegistrasi) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + esc(a.KodeBarang) + '</div></td>' +
                 '<td><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + '</div></td>' +
                 '<td>' + esc(opdMap[a.OpdID] ? opdMap[a.OpdID].Singkatan : a.OpdID) + '</td>' +
-                '<td class="tabular">' + C.rp(a.NilaiPerolehan) + '</td>' +
+                '<td class="tabular num-col">' + C.rp(a.NilaiPerolehan) + '</td>' +
                 '<td>' + C.statusBadge(a.StatusValidasi) + '</td>' +
                 '<td class="no-print"><button type="button" class="btn btn-sm btn-primary" data-action="open-review" data-id="' + esc(a.AsetID) + '">Periksa Berkas &rarr;</button></td>' +
               '</tr>';
             }).join('') : '<tr><td colspan="7" style="text-align:center;padding:26px;color:var(--text-muted);">Antrean pada tab ini kosong.</td></tr>') +
-          '</tbody></table></div>') +
+          '</tbody>' +
+          (rows.length
+            ? '<tfoot><tr><td colspan="4" style="text-align:right;">JUMLAH (' + rows.length + ' aset)</td><td class="num-col">' + C.rp(rows.reduce(function (s, a) { return s + Number(a.NilaiPerolehan || 0); }, 0)) + '</td><td colspan="2"></td></tr></tfoot>'
+            : '') +
+          '</table></div>') +
       '<div style="padding:0 20px 20px;">' + docSignatureHtml('Verifikator Teknis BMD', 'Kepala Bidang Pengelolaan BMD', (C.Sesi.me && C.Sesi.me.nama) || 'Tim Verifikasi BPKAD', new Date().toISOString()) + '</div>' +
     '</div>';
   }
@@ -1180,11 +1196,15 @@
         '<div class="kpi-card neutral"><div class="kpi-label">Tervalidasi BPKAD</div><div class="kpi-val tabular" style="color:var(--success);">' + sum.status.tervalidasi + '</div></div>' +
         '<div class="kpi-card neutral"><div class="kpi-label">Aset Bermasalah / Revisi</div><div class="kpi-val tabular" style="color:var(--danger);">' + (sum.bermasalah + sum.status.perbaikan) + '</div></div>' +
       '</div>' +
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>OPD</th><th>Jumlah Item</th><th>Nilai Perolehan</th><th>Tervalidasi</th><th>Menunggu</th><th>Revisi</th><th>Kepatuhan</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>OPD</th><th class="num-col">Jumlah Item</th><th class="num-col">Nilai Perolehan</th><th class="num-col">Tervalidasi</th><th class="num-col">Menunggu</th><th class="num-col">Revisi</th><th class="num-col">Kepatuhan</th></tr></thead><tbody>' +
         (sum.opdStats.length ? sum.opdStats.map(function (o, idx) {
-          return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td><strong>' + esc(o.namaLengkap) + '</strong></td><td class="tabular">' + o.count + '</td><td class="tabular">' + C.rp(o.nilai) + '</td><td>' + o.valid + '</td><td>' + o.menunggu + '</td><td>' + o.perbaikan + '</td><td class="tabular"><strong>' + o.rasioValid + '%</strong></td></tr>';
+          return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td><strong>' + esc(o.namaLengkap) + '</strong></td><td class="tabular num-col">' + o.count + '</td><td class="tabular num-col">' + C.rp(o.nilai) + '</td><td class="num-col">' + o.valid + '</td><td class="num-col">' + o.menunggu + '</td><td class="num-col">' + o.perbaikan + '</td><td class="tabular num-col"><strong>' + o.rasioValid + '%</strong></td></tr>';
         }).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada data rekapitulasi OPD.</td></tr>') +
-      '</tbody></table></div>' +
+      '</tbody>' +
+      (sum.opdStats.length
+        ? '<tfoot><tr><td colspan="2" style="text-align:right;">JUMLAH TOTAL</td><td class="num-col">' + sum.totalItem + '</td><td class="num-col">' + C.rp(sum.totalNilai) + '</td><td class="num-col">' + sum.status.tervalidasi + '</td><td class="num-col">' + sum.status.menunggu + '</td><td class="num-col">' + sum.status.perbaikan + '</td><td class="num-col">' + sum.rasioValidasi + '%</td></tr></tfoot>'
+        : '') +
+      '</table></div>' +
       docSignatureHtml('Dicetak langsung dari SI-MANTAP BPKAD Kab. Teluk Wondama.<br>Total nilai aset terhimpun: <strong>' + C.rp(sum.totalNilai) + '</strong> (' + sum.totalItem + ' item).', 'Kepala BPKAD / Pengelola BMD', pejabatNama, nowIso) +
     '</div>';
   }
