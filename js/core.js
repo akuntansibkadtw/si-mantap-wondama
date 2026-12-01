@@ -485,6 +485,44 @@
         this.save();
         return { success: true, data: { inserted: ins, skipped: rows.length - ins, skippedDetails: [] }, message: ins + ' aset berhasil diimpor (Simulasi).' };
       }
+      if (action === 'master.importOpdBatch') {
+        const rows = d.rows || [];
+        let ins = 0, upd = 0, skp = 0;
+        let maxN = db.opds.reduce(function (m, o) {
+          const mt = /^OPD-(\d+)$/i.exec(String(o.OpdID || ''));
+          return mt ? Math.max(m, Number(mt[1])) : m;
+        }, 0);
+        rows.forEach(function (r, idx) {
+          const kode = String(r.KodeSKPD || r.KodeOPD || '').trim();
+          const nama = String(r.NamaSKPD || r.NamaOPD || '').trim();
+          if (!kode || !nama) { skp++; return; }
+          const match = db.opds.find(function (o) {
+            return String(o.KodeOPD || '').trim().toLowerCase() === kode.toLowerCase() ||
+              String(o.NamaOPD || '').trim().toLowerCase() === nama.toLowerCase();
+          });
+          if (match && !d.overwrite) { skp++; return; }
+          const rec = {
+            OpdID: match ? match.OpdID : ('OPD-' + String(++maxN).padStart(2, '0')),
+            KodeOPD: kode,
+            NamaOPD: nama,
+            Singkatan: (match && match.Singkatan) || nama.split(/\s+/).slice(0, 3).map(function (w) { return w[0]; }).join('').toUpperCase(),
+            Distrik: (match && match.Distrik) || 'Rasiei',
+            KepalaOPD: String(r.NamaPenggunaBarang || r.KepalaOPD || '').trim(),
+            NIPKepala: String(r.NipPenggunaBarang || r.NIPKepala || '').replace(/[^0-9]/g, ''),
+            Status: 'Aktif',
+            Nomor: String(r.Nomor || (idx + 1)),
+            NamaJabatan: String(r.NamaJabatan || '').trim(),
+            JabatanPengelolaBarang: String(r.NamaJabatanPengelolaBarang || r.JabatanPengelolaBarang || '').trim(),
+            NamaPengelolaBarang: String(r.NamaPengelolaBarang || '').trim(),
+            NIPPengelolaBarang: String(r.NIPPengelolaBarang || '').replace(/[^0-9]/g, '')
+          };
+          if (match) { Object.assign(match, rec); upd++; }
+          else { db.opds.push(rec); ins++; }
+        });
+        addLog('OPD.IMPORT', 'MasterOPD', '', 'Impor SKPD: +' + ins + ' baru, ~' + upd + ' update (Simulasi)');
+        this.save();
+        return { success: true, data: { inserted: ins, updated: upd, skipped: skp, skippedDetails: [] }, message: ins + ' SKPD baru ditambahkan, ' + upd + ' diperbarui (Simulasi).' };
+      }
       if (action === 'verif.decide') {
         const a = db.assets.find(function (x) { return x.AsetID === d.asetId; });
         if (!a) return { success: false, message: 'Aset tidak ditemukan.' };

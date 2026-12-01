@@ -21,6 +21,9 @@
     draftAsset: {},
     importPreview: [],
     importErrors: [],
+    skpdImportPreview: [],
+    skpdImportErrors: [],
+    skpdOverwrite: true,
     cekAsetId: '',
     antreanTab: 'baru',
     reviewAsetId: '',
@@ -866,6 +869,121 @@
     const bRun = document.getElementById('btnMigRun');
     if (bScan) bScan.onclick = function () { runMig(false); };
     if (bRun) bRun.onclick = function () { runMig(true); };
+
+    bindSkpdImportEvents();
+  }
+
+  function normSkpdRow(raw, idx, existingKodes) {
+    const mapped = {};
+    Object.keys(raw || {}).forEach(function (k) {
+      const nk = String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const val = String(raw[k] === undefined || raw[k] === null ? '' : raw[k]).trim();
+      if (nk === 'nomor' || nk === 'no') mapped.Nomor = val;
+      else if (nk === 'kodeskpd' || nk === 'kodeopd' || nk === 'kode') mapped.KodeSKPD = val;
+      else if (nk === 'namaskpd' || nk === 'namaopd') mapped.NamaSKPD = val;
+      else if (nk === 'namajabatan' || nk === 'jabatan' || nk === 'jabatanpenggunabarang' || nk === 'namajabatanpenggunabarang') mapped.NamaJabatan = val;
+      else if (nk === 'namapenggunabarang' || nk === 'penggunabarang' || nk === 'kepalaopd') mapped.NamaPenggunaBarang = val;
+      else if (nk === 'nippenggunabarang' || nk === 'nippengunabarang' || nk === 'nipkepala') mapped.NipPenggunaBarang = val.replace(/[^0-9]/g, '');
+      else if (nk === 'namajabatanpengelolabarang' || nk === 'jabatanpengelolabarang') mapped.NamaJabatanPengelolaBarang = val;
+      else if (nk === 'namapengelolabarang' || nk === 'pengelolabarang') mapped.NamaPengelolaBarang = val;
+      else if (nk === 'nippengelolabarang') mapped.NIPPengelolaBarang = val.replace(/[^0-9]/g, '');
+      else if (nk === 'singkatan') mapped.Singkatan = val;
+      else if (nk === 'distrik') mapped.Distrik = val;
+    });
+    if (!mapped.Nomor) mapped.Nomor = String(idx + 1);
+    mapped._exists = !!(mapped.KodeSKPD && existingKodes.has(mapped.KodeSKPD.toLowerCase()));
+    return mapped;
+  }
+
+  function bindSkpdImportEvents() {
+    const dlTpl = document.getElementById('btnDownloadSkpdTpl');
+    if (dlTpl) dlTpl.onclick = async function () {
+      try {
+        await loadSheetJs();
+        const headers = [
+          'Nomor', 'Kode SKPD', 'Nama SKPD', 'Nama Jabatan',
+          'Nama Pengguna Barang', 'Nip Pengguna Barang',
+          'Nama Jabatan Pengelola Barang', 'Nama Pengelola Barang', 'NIP Pengelola Barang'
+        ];
+        const sample = [
+          '1', '03.01.01', 'Dinas Perhubungan Kabupaten Teluk Wondama', 'Kepala Dinas Perhubungan',
+          'Yohanis Ayomi, S.Sos', '197804152005011007',
+          'Sekretaris Daerah selaku Pengelola Barang', 'Sekretaris Daerah Kab. Teluk Wondama', '197403101999031003'
+        ];
+        const ws = global.XLSX.utils.aoa_to_sheet([headers, sample]);
+        // Pastikan sel teks (Kode SKPD, Nomor, NIP) berformat '@' agar angka 0 di awal tidak hilang
+        ['A2', 'B2', 'F2', 'I2'].forEach(function (addr) {
+          if (ws[addr]) { ws[addr].t = 's'; ws[addr].z = '@'; }
+        });
+        ws['!cols'] = [
+          { wch: 8 }, { wch: 14 }, { wch: 42 }, { wch: 28 },
+          { wch: 28 }, { wch: 22 }, { wch: 36 }, { wch: 32 }, { wch: 22 }
+        ];
+        const wb = global.XLSX.utils.book_new();
+        global.XLSX.utils.book_append_sheet(wb, ws, 'Template_SKPD');
+        global.XLSX.writeFile(wb, 'templat_impor_skpd_si_mantap.xlsx');
+      } catch (err) {
+        C.toast((err && err.message) || 'Gagal membuat templat Excel SKPD.', 'err');
+      }
+    };
+
+    const chk = document.getElementById('skpdOverwriteCheck');
+    if (chk) chk.onchange = function () { state.skpdOverwrite = !!chk.checked; };
+
+    const inp = document.getElementById('skpdImportInput');
+    if (inp) inp.onchange = async function () {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      try {
+        let rawRows = [];
+        if (/\.xlsx?$/i.test(file.name)) {
+          await loadSheetJs();
+          const buf = await file.arrayBuffer();
+          const wb = global.XLSX.read(buf, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rawRows = global.XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+        } else {
+          const text = await file.text();
+          rawRows = parseCsv(text);
+        }
+
+        const existingKodes = new Set(((state.boot && state.boot.opds) || []).map(function (o) {
+          return String(o.KodeOPD || '').trim().toLowerCase();
+        }));
+        const valid = [];
+        const errs = [];
+        rawRows.forEach(function (raw, idx) {
+          const r = normSkpdRow(raw, idx, existingKodes);
+          if (!r.KodeSKPD || !r.NamaSKPD) {
+            errs.push('Baris ' + (idx + 2) + ': Kode SKPD atau Nama SKPD wajib diisi.');
+            return;
+          }
+          valid.push(r);
+        });
+        state.skpdImportPreview = valid;
+        state.skpdImportErrors = errs;
+        render();
+      } catch (err) {
+        C.toast((err && err.message) || 'Gagal membaca file Excel/CSV SKPD.', 'err');
+      }
+    };
+
+    const runBtn = document.getElementById('btnRunSkpdImport');
+    if (runBtn) runBtn.onclick = async function () {
+      const res = await C.api('master.importOpdBatch', {
+        rows: state.skpdImportPreview,
+        overwrite: state.skpdOverwrite !== false
+      });
+      if (res && res.success) {
+        C.toast(res.message);
+        state.skpdImportPreview = [];
+        state.skpdImportErrors = [];
+        await syncBoot(true);
+        render();
+      } else {
+        C.toast((res && res.message) || 'Gagal mengimpor daftar SKPD.', 'err');
+      }
+    };
   }
 
   // ---------------- 6. MODAL DETAIL ASET & HELPERS ----------------
