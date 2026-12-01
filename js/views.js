@@ -1567,14 +1567,77 @@
         'Tab Migrasi Database Lama (Superadmin): Tempel link Google Sheets aplikasi lama, jalankan "Pindai (Dry-Run)" dulu baru "Jalankan Import (Delta Sync)".'
       ],
       tips: 'SKPD tidak dapat dihapus jika masih memiliki aset BMD terdaftar; pindahkan atau nonaktifkan terlebih dahulu.'
+    },
+    sop: {
+      label: 'SOP & Bagan Alir',
+      judul: 'SOP Resmi & Bagan Alir Dokumen SI-MANTAP',
+      peran: 'Pengurus Barang OPD, Verifikator BPKAD, Pengelola Barang (Sekda/Kepala BPKAD), Superadmin',
+      ringkasan: 'Alur dokumen terstandar dari dokumen sumber (SP2D/BAST/Sertifikat) hingga validasi terkunci, Tanda Terima A4 HMAC, Stiker QR, Berita Acara, dan Audit SHA-256.',
+      langkah: [
+        'SOP-01 (Setup SKPD & User): Admin mengimpor daftar SKPD via templat Excel 9 kolom dan mendaftarkan email Google Pengurus OPD.',
+        'SOP-02 (Input / Impor Aset): Pengurus OPD mengentri aset via Form 5 Tahap atau Impor Massal Excel (.xlsx/.csv) beserta foto fisik, BAST, dan GPS.',
+        'SOP-03 (Verifikasi & Penguncian): Verifikator BPKAD memeriksa berkas pada layar Review; jika sah dikunci (Terkunci=YA), jika kurang dikembalikan (Perlu Perbaikan).',
+        'SOP-04 (Label QR & Cek Lapangan): Cetak Stiker QR A4 dan Tanda Terima A4 HMAC; gunakan Cek Fisik & Scan QR saat sensus barang di lapangan.',
+        'SOP-05 (Mutasi & Berita Acara): Perubahan aset terkunci diajukan lewat tiket Usulan Pemutakhiran; cetak Berita Acara Rekapitulasi & Audit SHA-256.'
+      ],
+      tips: 'Dokumen lengkap SOP-01 s/d SOP-05 beserta diagram Mermaid tersedia pada berkas SOP-DAN-BAGAN-ALIR-SI-MANTAP.md di folder proyek.'
     }
   };
+
+  function sopFlowSvgHtml() {
+    return '<div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;overflow-x:auto;">' +
+      '<div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--navy);margin-bottom:8px;">Bagan Alir Dokumen SI-MANTAP (Dari Dokumen Sumber ke Berita Acara)</div>' +
+      '<svg viewBox="0 0 860 220" width="100%" style="min-width:680px;height:auto;display:block;font-family:Plus Jakarta Sans,sans-serif;">' +
+        '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker></defs>' +
+        '<rect x="8" y="16" width="142" height="62" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>' +
+        '<text x="79" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#0b1f44">1. Dokumen Sumber</text>' +
+        '<text x="79" y="54" text-anchor="middle" font-size="9.5" fill="#1e3a8a">SP2D / BAST / IMB / BPKB</text>' +
+        '<text x="79" y="67" text-anchor="middle" font-size="9.5" fill="#1e3a8a">&amp; Excel SKPD / KIB</text>' +
+
+        '<line x1="150" y1="47" x2="178" y2="47" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>' +
+        '<rect x="180" y="16" width="144" height="62" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>' +
+        '<text x="252" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#0b1f44">2. Entri Data OPD</text>' +
+        '<text x="252" y="54" text-anchor="middle" font-size="9.5" fill="#0369a1">Input 5 Tahap / Impor</text>' +
+        '<text x="252" y="67" text-anchor="middle" font-size="9.5" fill="#0369a1">Draft -&gt; Menunggu Verif</text>' +
+
+        '<line x1="324" y1="47" x2="352" y2="47" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>' +
+        '<rect x="354" y="16" width="150" height="62" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>' +
+        '<text x="429" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">3. Review BPKAD</text>' +
+        '<text x="429" y="54" text-anchor="middle" font-size="9.5" fill="#92400e">Uji Foto, BAST, QR/GPS</text>' +
+        '<text x="429" y="67" text-anchor="middle" font-size="9.5" fill="#92400e">Tolak/Revisi atau Setujui</text>' +
+
+        '<path d="M 429 78 L 429 102 L 252 102 L 252 80" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr)"/>' +
+        '<rect x="285" y="92" width="112" height="18" rx="6" fill="#fee2e2"/>' +
+        '<text x="341" y="104" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">Revisi OPD (+Notif)</text>' +
+
+        '<line x1="504" y1="47" x2="532" y2="47" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>' +
+        '<rect x="534" y="16" width="152" height="62" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>' +
+        '<text x="610" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#14532d">4. Valid &amp; Terkunci</text>' +
+        '<text x="610" y="54" text-anchor="middle" font-size="9.5" fill="#166534">Tanda Terima A4 (HMAC)</text>' +
+        '<text x="610" y="67" text-anchor="middle" font-size="9.5" fill="#166534">&amp; Stiker Label QR Aset</text>' +
+
+        '<line x1="686" y1="47" x2="714" y2="47" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>' +
+        '<rect x="716" y="16" width="136" height="62" rx="10" fill="#0b1f44"/>' +
+        '<text x="784" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">5. Output Resmi</text>' +
+        '<text x="784" y="54" text-anchor="middle" font-size="9.5" fill="#cbd5e1">BA Rekapitulasi A4/XLS</text>' +
+        '<text x="784" y="67" text-anchor="middle" font-size="9.5" fill="#cbd5e1">&amp; Audit SHA-256</text>' +
+
+        '<line x1="610" y1="78" x2="610" y2="142" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>' +
+        '<rect x="520" y="144" width="180" height="58" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>' +
+        '<text x="610" y="164" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Cek Lapangan &amp; Usul Mutasi</text>' +
+        '<text x="610" y="179" text-anchor="middle" font-size="9.5" fill="#475569">Scan QR + GPS • Tiket Perubahan</text>' +
+        '<text x="610" y="193" text-anchor="middle" font-size="9.5" fill="#475569">Verifikasi Publik (#/verify)</text>' +
+        '<path d="M 520 173 L 454 173 L 454 80" fill="none" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arr)"/>' +
+        '<text x="412" y="186" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Persetujuan Mutasi BPKAD</text>' +
+      '</svg>' +
+    '</div>';
+  }
 
   function renderGuideModal(activeRoute) {
     const key = MENU_GUIDES[activeRoute] ? activeRoute : 'dashboard';
     const g = MENU_GUIDES[key];
     return '<div class="modal-backdrop" id="guideBackdrop">' +
-      '<div class="modal-box" style="max-width:720px;">' +
+      '<div class="modal-box" style="max-width:780px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px;">' +
           '<div style="display:flex;align-items:center;gap:10px;">' +
             '<div style="width:40px;height:40px;border-radius:12px;background:#eff6ff;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + C.ico('help', 22) + '</div>' +
@@ -1588,6 +1651,7 @@
             return '<button type="button" class="btn btn-sm ' + (act ? 'btn-primary' : 'btn-outline') + '" style="height:28px;font-size:11.5px;padding:0 10px;" data-guide-tab="' + k + '">' + esc(MENU_GUIDES[k].label) + '</button>';
           }).join('') +
         '</div>' +
+        (key === 'sop' ? sopFlowSvgHtml() : '') +
         '<div style="padding:10px 12px;border-radius:10px;background:var(--surface-low);font-size:12.5px;margin-bottom:12px;">' +
           '<div><strong>Hak Akses:</strong> ' + esc(g.peran) + '</div>' +
           '<div style="margin-top:4px;color:var(--text-variant);">' + esc(g.ringkasan) + '</div>' +
