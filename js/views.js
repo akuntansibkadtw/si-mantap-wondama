@@ -793,7 +793,10 @@
         return '<div class="qr-sticker">' +
           '<div style="flex-shrink:0;">' + QR.svg(verifyUrl, 86) + '</div>' +
           '<div style="min-width:0;font-size:11px;line-height:1.35;">' +
-            '<div style="font-weight:800;color:var(--navy);font-size:10px;text-transform:uppercase;letter-spacing:0.04em;">PEMKAB TELUK WONDAMA</div>' +
+            '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;">' +
+              C.crestSvg(18) +
+              '<div style="font-weight:800;color:var(--navy);font-size:9.5px;text-transform:uppercase;letter-spacing:0.04em;">PEMKAB TELUK WONDAMA</div>' +
+            '</div>' +
             '<div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(a.NamaBarang) + '</div>' +
             '<div class="mono" style="font-weight:700;color:var(--primary);">' + esc(a.KodeBarang) + '</div>' +
             '<div class="mono" style="color:var(--text-muted);">Reg: ' + esc(a.NoRegistrasi) + '</div>' +
@@ -820,14 +823,18 @@
 
     const rows = tab === 'baru' ? baru : (tab === 'perbaikan' ? perbaikan : valid);
 
-    return '<div class="page-header">' +
+    return '<div class="page-header no-print">' +
       '<div>' +
         '<div class="eyebrow">BPKAD Bidang Pengelolaan BMD • Validasi &amp; Penguncian</div>' +
         '<h1 class="page-title">Antrean Verifikasi &amp; Validasi BMD</h1>' +
       '</div>' +
+      '<button type="button" class="btn btn-outline" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Berita Acara Antrean</button>' +
     '</div>' +
     '<div class="card card-flush">' +
-      '<div style="padding:8px 16px 0;background:#f8fafc;" class="tabs">' +
+      '<div style="padding:18px 20px 6px;">' +
+        kopSuratHtml('BA-VLD/BPKAD/' + new Date().getFullYear(), 'BERITA ACARA VERIFIKASI BMD', 'Berita Acara Antrean Verifikasi &amp; Validasi BMD', 'Lampiran Pemeriksaan KIB A–F &amp; Usulan Mutasi • Kab. Teluk Wondama') +
+      '</div>' +
+      '<div style="padding:8px 16px 0;background:#f8fafc;" class="tabs no-print">' +
         '<button type="button" class="tab-btn ' + (tab === 'baru' ? 'active' : '') + '" data-antrean-tab="baru">Data Baru <span class="badge badge-wait">' + baru.length + '</span></button>' +
         '<button type="button" class="tab-btn ' + (tab === 'usulan' ? 'active' : '') + '" data-antrean-tab="usulan">Usulan Perubahan <span class="badge badge-info">' + usulWait.length + '</span></button>' +
         '<button type="button" class="tab-btn ' + (tab === 'perbaikan' ? 'active' : '') + '" data-antrean-tab="perbaikan">Perlu Perbaikan <span class="badge badge-fix">' + perbaikan.length + '</span></button>' +
@@ -857,10 +864,11 @@
                 '<td>' + esc(opdMap[a.OpdID] ? opdMap[a.OpdID].Singkatan : a.OpdID) + '</td>' +
                 '<td class="tabular">' + C.rp(a.NilaiPerolehan) + '</td>' +
                 '<td>' + C.statusBadge(a.StatusValidasi) + '</td>' +
-                '<td><button type="button" class="btn btn-sm btn-primary" data-action="open-review" data-id="' + esc(a.AsetID) + '">Periksa Berkas &rarr;</button></td>' +
+                '<td class="no-print"><button type="button" class="btn btn-sm btn-primary" data-action="open-review" data-id="' + esc(a.AsetID) + '">Periksa Berkas &rarr;</button></td>' +
               '</tr>';
             }).join('') : '<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text-muted);">Antrean pada tab ini kosong.</td></tr>') +
           '</tbody></table></div>') +
+      '<div style="padding:0 20px 20px;">' + docSignatureHtml('Verifikator Teknis BMD', 'Kepala Bidang Pengelolaan BMD', (C.Sesi.me && C.Sesi.me.nama) || 'Tim Verifikasi BPKAD', new Date().toISOString()) + '</div>' +
     '</div>';
   }
 
@@ -910,8 +918,16 @@
                   '</div>'
                 : '<div style="text-align:center;color:#94a3b8;padding:30px;">' + C.ico('alert', 34) + '<div style="margin-top:8px;">Belum ada foto fisik diunggah oleh OPD.</div></div>')
             : vTab === 'dok'
-              ? '<div style="background:#fff;color:#0f172a;padding:22px;border-radius:12px;max-width:440px;width:100%;box-shadow:var(--shadow-lg);">' +
-                  '<div style="border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:10px;font-weight:700;color:var(--primary);">ARSIP LEGALITAS BMD</div><strong style="font-size:14px;">' + esc(a.DasarPenggunaan || 'BAST / SK Pemakaian') + '</strong></div><span class="badge badge-valid">Sah</span></div>' +
+              ? '<div style="background:#fff;color:#0f172a;padding:22px;border-radius:12px;max-width:480px;width:100%;box-shadow:var(--shadow-lg);">' +
+                  '<div class="kop-mini-header">' +
+                    C.crestSvg(42) +
+                    '<div style="flex:1;min-width:0;">' +
+                      '<div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:#4b5563;">Pemerintah Kabupaten Teluk Wondama</div>' +
+                      '<div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;">BPKAD — Arsip Surat &amp; BAST BMD</div>' +
+                    '</div>' +
+                    '<span class="badge badge-valid">Sah</span>' +
+                  '</div>' +
+                  '<div style="margin-bottom:10px;"><div style="font-size:10px;font-weight:700;color:var(--primary);">DASAR LEGALITAS / BERITA ACARA SERAH TERIMA</div><strong style="font-size:14px;">' + esc(a.DasarPenggunaan || 'BAST / SK Pemakaian') + '</strong></div>' +
                   '<div style="font-size:12.5px;line-height:1.6;">' +
                     '<strong>OPD:</strong> ' + esc(opd ? opd.NamaOPD : a.OpdID) + '<br>' +
                     '<strong>Barang:</strong> ' + esc(a.NamaBarang) + '<br>' +
@@ -1019,7 +1035,49 @@
     '</div>';
   }
 
-  // ---------------- 11. CETAK TANDA TERIMA RESMI A4 ----------------
+  // ---------------- 11. KOP SURAT RESMI & CETAK DOKUMEN / BERITA ACARA A4 ----------------
+  function kopSuratHtml(nomorDoc, badgeText, judulDoc, subJudulDoc) {
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">' +
+      '<div>' + C.crestSvg(68) + '</div>' +
+      '<div style="text-align:center;flex:1;">' +
+        '<div style="font-size:13.5px;font-weight:700;text-transform:uppercase;color:#0f172a;">PEMERINTAH KABUPATEN TELUK WONDAMA</div>' +
+        '<div style="font-size:15.5px;font-weight:800;color:var(--primary-deep);text-transform:uppercase;">BADAN PENGELOLA KEUANGAN DAN ASET DAERAH (BPKAD)</div>' +
+        '<div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1e293b;">BIDANG PENGELOLAAN BARANG MILIK DAERAH (BMD)</div>' +
+        '<div style="font-size:10.5px;color:#4b5563;margin-top:2px;">Kompleks Perkantoran Pemkab Teluk Wondama, Bukit Rasiei - Isei, Papua Barat 98362</div>' +
+      '</div>' +
+      '<div style="text-align:center;border-left:1px solid #e5e7eb;padding-left:12px;flex-shrink:0;">' +
+        '<div style="background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:800;">SI-MANTAP</div>' +
+        '<div style="font-size:9px;color:#6b7280;margin-top:4px;">BMD DIGITAL</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="kop-double"><div class="line-1"></div><div class="line-2"></div></div>' +
+    (judulDoc
+      ? '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">' +
+          '<div>' +
+            (badgeText ? '<span class="badge badge-info" style="margin-bottom:6px;">' + badgeText + '</span>' : '') +
+            '<h2 style="margin:4px 0;font-size:15.5px;text-transform:uppercase;color:#0f172a;">' + judulDoc + '</h2>' +
+            (subJudulDoc ? '<div style="font-size:11.5px;color:#4b5563;">' + subJudulDoc + '</div>' : '') +
+          '</div>' +
+          (nomorDoc ? '<div style="text-align:right;font-size:11px;color:#4b5563;">Nomor Dokumen:<br><strong class="mono" style="color:var(--navy);font-size:12px;">' + esc(nomorDoc) + '</strong></div>' : '') +
+        '</div>'
+      : '');
+  }
+
+  function docSignatureHtml(catatanKiri, jabKanan, namaKanan, tanggalIso) {
+    return '<div class="doc-signature-grid">' +
+      '<div style="font-size:11px;color:#4b5563;max-width:340px;">' +
+        '<strong>Keterangan Dokumen Resmi:</strong><br>' +
+        catatanKiri +
+      '</div>' +
+      '<div style="text-align:center;min-width:220px;">' +
+        '<div style="font-size:12px;">Rasiei, ' + C.fmtDate(tanggalIso || new Date().toISOString()) + '</div>' +
+        '<div style="font-size:12px;font-weight:700;margin-bottom:46px;">' + jabKanan + '</div>' +
+        '<div style="font-size:12.5px;font-weight:800;text-decoration:underline;">' + esc(namaKanan || 'BPKAD Teluk Wondama') + '</div>' +
+        '<div style="font-size:11px;color:#4b5563;">BPKAD Kabupaten Teluk Wondama</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   function renderTandaTerima(state) {
     const tt = state.tandaTerima || {};
     const a = tt.asset || ((state.boot && state.boot.assets) || [])[0] || {};
@@ -1045,20 +1103,7 @@
       '</div>' +
     '</div>' +
     '<div class="a4-sheet">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">' +
-        '<div>' + C.crestSvg(64) + '</div>' +
-        '<div style="text-align:center;flex:1;">' +
-          '<div style="font-size:14px;font-weight:700;text-transform:uppercase;">PEMERINTAH KABUPATEN TELUK WONDAMA</div>' +
-          '<div style="font-size:16px;font-weight:800;color:var(--primary-deep);text-transform:uppercase;">BADAN PENGELOLA KEUANGAN DAN ASET DAERAH (BPKAD)</div>' +
-          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;">BIDANG PENGELOLAAN BARANG MILIK DAERAH (BMD)</div>' +
-          '<div style="font-size:10.5px;color:#4b5563;margin-top:2px;">Kompleks Perkantoran Pemkab Teluk Wondama, Bukit Rasiei - Isei, Papua Barat 98362</div>' +
-        '</div>' +
-        '<div style="text-align:center;border-left:1px solid #e5e7eb;padding-left:12px;">' +
-          '<div style="background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:800;">SI-MANTAP</div>' +
-          '<div style="font-size:9px;color:#6b7280;margin-top:4px;">BMD DIGITAL</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="kop-double"><div class="line-1"></div><div class="line-2"></div></div>' +
+      kopSuratHtml('', '', '', '') +
 
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px;">' +
         '<div>' +
@@ -1106,18 +1151,21 @@
   function renderLaporan(state) {
     const list = filterAssets(state);
     const sum = C.SimDB.summary(list);
-    return '<div class="page-header">' +
+    const nowIso = new Date().toISOString();
+    const pejabatNama = (C.Sesi.me && C.Sesi.me.nama) || 'Kepala Bidang Pengelolaan BMD';
+    return '<div class="page-header no-print">' +
       '<div>' +
-        '<div class="eyebrow">Pelaporan Manajerial &amp; Audit Periodik</div>' +
+        '<div class="eyebrow">Pelaporan Manajerial &amp; Berita Acara Rekapitulasi</div>' +
         '<h1 class="page-title">Laporan Rekapitulasi BMD Kabupaten Teluk Wondama</h1>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;">' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
         '<button type="button" class="btn btn-outline" id="btnExportCsv">' + C.ico('download', 16) + ' Unduh CSV</button>' +
         '<button type="button" class="btn btn-outline" id="btnExportXlsx">' + C.ico('file', 16) + ' Unduh Excel (.xlsx)</button>' +
-        '<button type="button" class="btn btn-primary" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Laporan PDF</button>' +
+        '<button type="button" class="btn btn-primary" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Berita Acara &amp; Laporan PDF</button>' +
       '</div>' +
     '</div>' +
-    '<div class="card">' +
+    '<div class="a4-sheet" style="max-width:100%;">' +
+      kopSuratHtml('BA-REKAP/' + new Date().getFullYear() + '/BPKAD-BMD', 'BERITA ACARA &amp; LAPORAN RESMI BMD', 'Berita Acara Rekapitulasi Penatausahaan Barang Milik Daerah', 'Berdasarkan Permendagri No. 19 Tahun 2016 jo. Permendagri No. 7 Tahun 2024') +
       '<div class="kpi-grid-4" style="margin-bottom:16px;">' +
         '<div class="kpi-card neutral"><div class="kpi-label">Total Item</div><div class="kpi-val tabular">' + sum.totalItem + '</div></div>' +
         '<div class="kpi-card neutral"><div class="kpi-label">Total Nilai Perolehan</div><div class="kpi-val tabular">' + C.rpShort(sum.totalNilai) + '</div></div>' +
@@ -1129,19 +1177,26 @@
           return '<tr><td><strong>' + esc(o.namaLengkap) + '</strong></td><td class="tabular">' + o.count + '</td><td class="tabular">' + C.rp(o.nilai) + '</td><td>' + o.valid + '</td><td>' + o.menunggu + '</td><td>' + o.perbaikan + '</td><td class="tabular"><strong>' + o.rasioValid + '%</strong></td></tr>';
         }).join('') +
       '</tbody></table></div>' +
+      docSignatureHtml('Dicetak langsung dari SI-MANTAP BPKAD Kab. Teluk Wondama.<br>Total nilai aset terhimpun: <strong>' + C.rp(sum.totalNilai) + '</strong> (' + sum.totalItem + ' item).', 'Kepala BPKAD / Pengelola BMD', pejabatNama, nowIso) +
     '</div>';
   }
 
   function renderAudit(state) {
     const logs = state.logs || [];
-    return '<div class="page-header">' +
+    const nowIso = new Date().toISOString();
+    const pejabatNama = (C.Sesi.me && C.Sesi.me.nama) || 'Auditor / Administrator BPKAD';
+    return '<div class="page-header no-print">' +
       '<div>' +
         '<div class="eyebrow">Jejak Audit Kriptografis (SHA-256 Ledger)</div>' +
         '<h1 class="page-title">Log Aktivitas &amp; Audit Trail</h1>' +
       '</div>' +
-      '<button type="button" class="btn btn-outline" id="btnRefreshLogs">' + C.ico('sync', 16) + ' Muat Ulang Log</button>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-outline" id="btnRefreshLogs">' + C.ico('sync', 16) + ' Muat Ulang Log</button>' +
+        '<button type="button" class="btn btn-primary" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Berita Acara Audit</button>' +
+      '</div>' +
     '</div>' +
-    '<div class="card card-flush">' +
+    '<div class="a4-sheet" style="max-width:100%;">' +
+      kopSuratHtml('BA-AUDIT/' + new Date().getFullYear() + '/BPKAD-BMD', 'BERITA ACARA PEMERIKSAAN AUDIT TRAIL', 'Berita Acara Jejak Audit Perubahan Data BMD (SHA-256 Ledger)', 'Rekaman log aktivitas penatausahaan dan validasi sistem SI-MANTAP Teluk Wondama') +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>Waktu WIT</th><th>Pengguna &amp; Peran</th><th>Aksi</th><th>Entitas</th><th>Detail Perubahan</th><th>Hash Integritas</th></tr></thead><tbody>' +
         (logs.length ? logs.map(function (l) {
           return '<tr><td style="white-space:nowrap;">' + C.fmtDateTime(l.Timestamp) + '</td>' +
@@ -1152,6 +1207,7 @@
             '<td class="mono" style="font-size:11px;color:var(--success-text);">' + esc(l.IntegrityHash) + '</td></tr>';
         }).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada catatan log.</td></tr>') +
       '</tbody></table></div>' +
+      docSignatureHtml('Log integritas SHA-256 dihasilkan otomatis oleh server Google Apps Script.<br>Jumlah entri terekam: <strong>' + logs.length + ' baris aktivitas</strong>.', 'Pejabat Pemeriksa / Admin Sistem', pejabatNama, nowIso) +
     '</div>';
   }
 

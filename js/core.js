@@ -296,15 +296,10 @@
     return '<svg class="ico" style="width:' + px + 'px;height:' + px + 'px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
   }
 
-  // Lambang Civic SVG resmi SI-MANTAP Kabupaten Teluk Wondama (tahan offline)
+  // Lambang Daerah resmi Kabupaten Teluk Wondama (SASAR WONDAMA)
   function crestSvg(size) {
     const s = size || 40;
-    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M24 3L42 10V23C42 34.5 34.2 42.6 24 45C13.8 42.6 6 34.5 6 23V10L24 3Z" fill="#0B1F44" stroke="#D4A017" stroke-width="2.5"/>' +
-      '<path d="M24 8L37 13V22.8C37 31.3 31.3 37.5 24 39.6C16.7 37.5 11 31.3 11 22.8V13L24 8Z" fill="#1D4ED8"/>' +
-      '<path d="M14 29C17 26 20.5 27.5 24 25.5C27.5 23.5 30.5 26 34 29V32.5C30.8 35.4 27.5 37.2 24 38.2C20.5 37.2 17.2 35.4 14 32.5V29Z" fill="#0891B2"/>' +
-      '<path d="M24 12L26.2 17.2L31.8 17.7L27.5 21.4L28.8 26.8L24 23.9L19.2 26.8L20.5 21.4L16.2 17.7L21.8 17.2L24 12Z" fill="#D4A017"/>' +
-      '</svg>';
+    return '<img src="assets/logo-wondama.jpg" alt="Lambang Kabupaten Teluk Wondama" width="' + s + '" height="' + s + '" style="width:' + s + 'px;height:' + s + 'px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;flex-shrink:0;">';
   }
 
   function toast(msg, kind) {
