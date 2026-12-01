@@ -229,6 +229,7 @@
           '</div>' +
           '<div class="topbar-right">' +
             '<span class="perf-chip" title="Telemetri Gas-Scale-Turbo"><span style="width:7px;height:7px;border-radius:99px;background:#16a34a;"></span><span id="perfChipText">' + (C.Perf.lastTotal ? ('0ms UI • API ' + C.Perf.lastTotal + 'ms') : '0ms UI (Cache)') + '</span></span>' +
+            '<button type="button" id="btnOpenGuide" class="btn btn-soft btn-sm" style="background:#eff6ff;color:var(--primary-deep);border:1px solid #bfdbfe;" title="Petunjuk &amp; Tata Cara Penggunaan Menu Ini">' + C.ico('help', 15) + '<span>Petunjuk</span></button>' +
             (!isLead ? '<button type="button" class="btn btn-primary btn-sm" data-nav="input">' + C.ico('plus', 15) + '<span>Input Aset</span></button>' : '') +
             '<button type="button" id="btnSyncNow" class="btn btn-outline btn-sm" title="Sinkronkan Data Terbaru">' + C.ico('sync', 15) + '</button>' +
             '<div class="user-chip">' +
@@ -1395,6 +1396,218 @@
     '</div>';
   }
 
+  // ---------------- 13. PANDUAN & TATA CARA PENGGUNAAN PER MENU ----------------
+  const MENU_GUIDES = {
+    dashboard: {
+      label: 'Dashboard',
+      judul: 'Petunjuk Dashboard Pemantauan BMD',
+      peran: 'Semua Peran (OPD melihat OPD sendiri; BPKAD & Pimpinan melihat seluruh Kab. Teluk Wondama)',
+      ringkasan: 'Menampilkan ringkasan eksekutif aset daerah: jumlah item, total nilai perolehan, rasio aset tervalidasi, sebaran kondisi fisik, grafik KIB A–F, serta progres kepatuhan tiap OPD.',
+      langkah: [
+        'Gunakan dropdown filter OPD atau Golongan KIB di pojok kanan atas untuk memfokuskan angka pada unit tertentu.',
+        'Periksa 5 kotak KPI di atas untuk memantau item yang masih Menunggu Verifikasi atau Perlu Perbaikan.',
+        'Klik salah satu baris OPD pada tabel "Progres Pemutakhiran & Kepatuhan Lintas OPD" untuk langsung melompat ke Daftar Aset OPD tersebut.',
+        'Klik tombol "Ekspor Laporan" untuk membuka Berita Acara Rekapitulasi resmi yang siap cetak PDF.'
+      ],
+      tips: 'Jika masuk sebagai Pengurus OPD, angka yang tampil hanya milik OPD Anda. Masuk sebagai Verifikator BPKAD atau Pimpinan untuk memantau seluruh Kabupaten.'
+    },
+    aset: {
+      label: 'Daftar Aset BMD',
+      judul: 'Petunjuk Daftar Aset Barang Milik Daerah',
+      peran: 'Semua Peran',
+      ringkasan: 'Menelusuri, menyaring, mengedit draf, mencetak tanda terima A4, serta mengelola aset KIB A–F secara cepat.',
+      langkah: [
+        'Ketik kata kunci pada Pencarian Cepat (atau tekan Ctrl+K) lalu pilih filter KIB, OPD, Status, Kondisi, atau Tahun.',
+        'Klik ikon Mata untuk melihat foto fisik, lokasi GPS, kode QR verifikasi, dan detail lengkap aset.',
+        'Klik ikon Printer untuk langsung membuka & mencetak Tanda Terima Penatausahaan BMD (A4) ber-QR HMAC.',
+        'Klik "Edit" untuk mengubah aset berstatus Draft / Perlu Perbaikan, atau klik "Usul Ubah" pada aset yang sudah Tervalidasi & Terkunci.',
+        'Centang beberapa aset untuk memunculkan bilah aksi massal: "Cetak Label QR" sekaligus atau "Ajukan Verifikasi Massal".'
+      ],
+      tips: 'Baris JUMLAH di bagian paling bawah tabel otomatis menghitung total Nilai Perolehan dan Nilai Buku sesuai filter yang sedang aktif.'
+    },
+    input: {
+      label: 'Form Input Aset',
+      judul: 'Petunjuk Form Input Aset BMD (5 Tahap)',
+      peran: 'Pengurus OPD, Verifikator BPKAD, Superadmin',
+      ringkasan: 'Formulir terpandu 5 tahap sesuai Permendagri No. 19 Tahun 2016 jo. Permendagri No. 7 Tahun 2024.',
+      langkah: [
+        'Tahap 1 (Identitas & Kodefikasi): Pilih Golongan KIB A–F dan Kode Barang Permendagri, lalu isi Nama Barang, No. Register, dan Tahun.',
+        'Tahap 2 (Nilai & Perolehan): Masukkan Asal Usul (APBD/Hibah/dll.), Nilai Perolehan, dan Nilai Buku.',
+        'Tahap 3 (Lokasi & Pengguna): Pilih OPD, isi Unit Kerja, Ruangan, Koordinat GPS (bisa klik "Ambil GPS Otomatis"), serta Nama & NIP Pemegang.',
+        'Tahap 4 (Foto & Legalitas): Unggah foto fisik barang (otomatis dikompres) dan dokumen BAST / Sertifikat / IMB.',
+        'Tahap 5 (Kondisi & Kirim): Pilih kartu kondisi fisik (Baik / Kurang Baik / Rusak Berat), tinjau pratinjau data, lalu klik "Simpan Draft" atau "Simpan & Ajukan ke BPKAD".'
+      ],
+      tips: 'Nomor Register + Kode Barang yang sudah ada tidak boleh ganda. Saat mengajukan ke BPKAD, muncul ringkasan konfirmasi sebelum dikirim.'
+    },
+    impor: {
+      label: 'Impor Massal',
+      judul: 'Petunjuk Impor Massal Aset (Excel / CSV)',
+      peran: 'Pengurus OPD, Verifikator BPKAD, Superadmin',
+      ringkasan: 'Mengunggah ratusan data KIB lama sekaligus dari Excel (.xlsx) atau CSV dengan validasi otomatis.',
+      langkah: [
+        'Klik "Unduh Templat CSV Standar" sebagai acuan penamaan kolom yang wajib ada.',
+        'Siapkan data aset di Excel (.xlsx) atau CSV, pastikan kolom KodeBarang dan NamaBarang terisi lengkap.',
+        'Pilih berkas dari komputer Anda — sistem langsung memeriksa duplikat Kode+Register dan baris kosong sebelum disimpan.',
+        'Pilih status tujuan setelah impor ("Simpan sebagai Draft" atau "Langsung Ajukan ke Antrean Verifikasi BPKAD").',
+        'Periksa tabel pratinjau beserta total nilainya, lalu klik tombol "Impor ... Baris ke Server".'
+      ],
+      tips: 'Maksimal 500 baris per sekali unggah agar proses ke Google Sheets tetap cepat.'
+    },
+    'cek-lapangan': {
+      label: 'Cek Fisik & QR',
+      judul: 'Petunjuk Cek Fisik Lapangan & Scanner QR',
+      peran: 'Pengurus OPD, Verifikator BPKAD, Superadmin',
+      ringkasan: 'Mencocokkan kondisi fisik barang di lapangan menggunakan kamera ponsel/laptop pemindai QR Code dan geotagging GPS.',
+      langkah: [
+        'Klik "Buka Kamera Scan QR" dan arahkan ke stiker QR pada aset, ATAU pilih barang secara manual lewat dropdown.',
+        'Periksa kesesuaian Keberadaan Fisik, Lokasi/Ruangan, Pemegang Barang, Kondisi Lapangan, dan Kelengkapan Dokumen.',
+        'Klik "Ambil Koordinat GPS" untuk merekam titik lokasi saat pengecekan dilakukan.',
+        'Unggah foto bukti kondisi terbaru di lapangan jika diperlukan, lalu klik "Simpan Hasil Cek Fisik".'
+      ],
+      tips: 'Untuk aset yang masih berstatus Draft/Perlu Perbaikan, kondisi dan GPS dari cek lapangan otomatis memperbarui data aset.'
+    },
+    'label-qr': {
+      label: 'Cetak Label QR',
+      judul: 'Petunjuk Cetak Label Stiker QR Aset',
+      peran: 'Semua Peran',
+      ringkasan: 'Mencetak stiker identitas aset berukuran ringkas (3 kolom per halaman A4) lengkap dengan logo Pemkab Teluk Wondama dan QR verifikasi HMAC.',
+      langkah: [
+        'Dari Daftar Aset Anda dapat mencentang aset tertentu sebelum masuk menu ini, atau langsung cetak semua aset yang tampil.',
+        'Klik tombol "Cetak Semua Label (Ctrl+P)" di kanan atas.',
+        'Pada dialog cetak browser, atur ukuran kertas ke A4 dan matikan opsi "Headers and footers" agar hasil stiker rapi.',
+        'Gunting stiker dan tempelkan pada aset; siapa pun dapat memindainya untuk mengecek keaslian aset.'
+      ],
+      tips: 'Setiap label memuat tanda tangan digital HMAC-SHA256 sehingga stiker palsu dapat langsung terdeteksi.'
+    },
+    antrean: {
+      label: 'Antrean Verifikasi',
+      judul: 'Petunjuk Antrean Verifikasi & Validasi BPKAD',
+      peran: 'Verifikator BPKAD, Superadmin',
+      ringkasan: 'Mengelola aset masuk dari OPD, usulan mutasi/perubahan aset terkunci, revisi, serta mencetak Berita Acara antrean.',
+      langkah: [
+        'Pilih tab yang diinginkan: "Data Baru", "Usulan Perubahan", "Perlu Perbaikan", atau "Tervalidasi & Terkunci".',
+        'Pada tab "Data Baru" atau "Perlu Perbaikan", klik tombol "Periksa Berkas ->" untuk membuka layar pemeriksaan detail.',
+        'Pada tab "Usulan Perubahan", periksa alasan dan data baru yang diajukan OPD, lalu klik "Setujui" atau "Tolak".',
+        'Klik "Cetak Berita Acara Antrean" di kanan atas untuk mencetak daftar antrean lengkap dengan kop surat resmi.'
+      ],
+      tips: 'Aset yang disetujui pada layar Review otomatis berstatus Tervalidasi & Terkunci (tidak bisa diubah langsung oleh OPD).'
+    },
+    review: {
+      label: 'Review Berkas',
+      judul: 'Petunjuk Pemeriksaan Berkas Verifikator',
+      peran: 'Verifikator BPKAD, Superadmin',
+      ringkasan: 'Layar khusus untuk memeriksa foto fisik (zoom & putar), arsip BAST/legalitas, titik GPS/QR, serta mengunci atau mengembalikan berkas.',
+      langkah: [
+        'Gunakan tab di sisi kiri viewer: "Foto Fisik" (klik Zoom +/-/Putar dan pilih Foto 1/2), "BAST / Dokumen", dan "QR & Koordinat GPS".',
+        'Periksa kotak "Hasil Uji Kelengkapan Sistem" dan detail spesifikasi di sisi kanan.',
+        'Jika berkas masih kurang, isi "Catatan Verifikator BPKAD" lalu klik "Kembalikan ke OPD (Perlu Perbaikan)".',
+        'Jika seluruh bukti sah dan sesuai, klik "Setujui, Validasi & Kunci Aset". Jika aset sudah terkunci dan perlu revisi darurat, tersedia tombol "Buka Kunci Darurat".'
+      ],
+      tips: 'Setiap keputusan validasi otomatis mencatat log audit SHA-256 dan mengantrekan notifikasi ke Pengurus OPD.'
+    },
+    usulan: {
+      label: 'Usulan Pemutakhiran',
+      judul: 'Petunjuk Usulan Pemutakhiran / Mutasi Aset Terkunci',
+      peran: 'Pengurus OPD, Verifikator BPKAD, Superadmin',
+      ringkasan: 'Mengajukan perubahan resmi atas aset yang sudah berstatus Tervalidasi & Terkunci (pindah ruangan, ganti pemegang, ubah kondisi, atau usul penghapusan).',
+      langkah: [
+        'Pilih aset berstatus "Tervalidasi & Terkunci" pada dropdown "Pilih Aset Terkunci".',
+        'Pilih Jenis Usulan (Pembaruan Kondisi & Penanggung Jawab, Mutasi Ruangan/Unit, atau Usulan Penghapusan/Hibah).',
+        'Isi Kondisi Baru / Lokasi atau Pemegang Baru jika berubah, lalu tulis alasan dan nomor BAST/BAP pendukung.',
+        'Klik "Kirim Tiket ke BPKAD". Pantau status persetujuan pada tabel Riwayat Tiket di sebelah kanan.'
+      ],
+      tips: 'Mekanisme tiket ini menjaga agar aset yang telah masuk neraca terkunci tidak diubah sepihak tanpa persetujuan BPKAD.'
+    },
+    'tanda-terima': {
+      label: 'Tanda Terima A4',
+      judul: 'Petunjuk Tanda Terima Resmi A4 Ber-QR',
+      peran: 'Semua Peran',
+      ringkasan: 'Menerbitkan bukti pendaftaran & penatausahaan BMD resmi berformat A4 dengan barcode nomor registrasi dan QR Code HMAC.',
+      langkah: [
+        'Buka Tanda Terima melalui tombol Print pada baris Daftar Aset atau dari modal Detail Aset.',
+        'Periksa rincian OPD, Kode Barang, Nilai Perolehan, Pemegang, dan Status Validasi pada lembar A4.',
+        'Klik "Cetak Dokumen A4 (Ctrl+P)" dan simpan sebagai PDF atau cetak ke kertas resmi.',
+        'QR Code di pojok kanan atas dokumen dapat dipindai ke halaman Verifikasi Publik untuk membuktikan keaslian dokumen.'
+      ],
+      tips: 'Setiap nomor registrasi tanda terima tersimpan permanen di sheet TandaTerima.'
+    },
+    laporan: {
+      label: 'Laporan & Ekspor',
+      judul: 'Petunjuk Berita Acara Rekapitulasi & Ekspor',
+      peran: 'Semua Peran',
+      ringkasan: 'Menghasilkan Berita Acara Rekapitulasi BMD lengkap dengan kop surat resmi, tanda tangan pejabat, serta fitur unduh CSV, Excel (.xlsx), dan PDF.',
+      langkah: [
+        'Klik "Unduh CSV" untuk format teks standar atau "Unduh Excel (.xlsx)" untuk olah data lanjut di Microsoft Excel.',
+        'Klik "Cetak Berita Acara & Laporan PDF" (Ctrl+P) untuk mencetak laporan lengkap dengan Kop Surat Kab. Teluk Wondama dan kolom pengesahan.',
+        'Periksa baris JUMLAH TOTAL di bawah tabel untuk memastikan total item dan nilai seluruh OPD sudah sesuai.'
+      ],
+      tips: 'Data pada laporan mengikuti filter pencarian atau OPD yang sedang aktif.'
+    },
+    audit: {
+      label: 'Log Audit',
+      judul: 'Petunjuk Berita Acara Log Aktivitas & Audit Trail',
+      peran: 'Semua Peran (OPD melihat log OPD sendiri; BPKAD melihat seluruh aktivitas)',
+      ringkasan: 'Menampilkan jejak audit perubahan data secara kronologis dilengkapi Integrity Hash SHA-256 yang tidak dapat dimanipulasi.',
+      langkah: [
+        'Pantau siapa saja yang menambah, mengubah, mengimpor, memvalidasi, atau menghapus data beserta waktu WIT.',
+        'Klik "Muat Ulang Log" untuk menarik catatan terbaru dari server.',
+        'Klik "Cetak Berita Acara Audit" untuk mencetak lampiran pemeriksaan jejak audit resmi.'
+      ],
+      tips: 'Maksimal 300 aktivitas terbaru ditampilkan pada tabel; arsip penuh tersimpan di sheet LogAudit.'
+    },
+    pengaturan: {
+      label: 'Pengaturan & SKPD',
+      judul: 'Petunjuk Pengaturan, Impor SKPD Excel & Migrasi',
+      peran: 'Daftar SKPD dapat dilihat semua peran; ubah SKPD/Pengguna/Brankas/Migrasi oleh Admin BPKAD/Superadmin',
+      ringkasan: 'Mengelola daftar SKPD (impor via Excel, tambah, edit, hapus), Master Kodefikasi, Pengguna & Hak Akses, Brankas Rahasia, serta Migrasi spreadsheet lama.',
+      langkah: [
+        'Tab Kodefikasi & OPD: Klik "Unduh Templat Excel SKPD (.xlsx)", isi daftar SKPD (9 kolom lengkap Pengguna & Pengelola Barang), lalu unggah lewat "Pilih File Excel" dan klik "Impor SKPD". Anda juga bisa memakai "+ Tambah SKPD", "Edit", atau "Hapus" per baris.',
+        'Tab Pengguna & RBAC (Admin/Superadmin): Daftarkan email Google dinas pegawai OPD, Verifikator BPKAD, atau Pimpinan agar bisa login.',
+        'Tab Brankas Rahasia (Superadmin): Isi GOOGLE_CLIENT_ID untuk mengaktifkan login Google dan rotasi kata sandi akses darurat.',
+        'Tab Migrasi Database Lama (Superadmin): Tempel link Google Sheets aplikasi lama, jalankan "Pindai (Dry-Run)" dulu baru "Jalankan Import (Delta Sync)".'
+      ],
+      tips: 'SKPD tidak dapat dihapus jika masih memiliki aset BMD terdaftar; pindahkan atau nonaktifkan terlebih dahulu.'
+    }
+  };
+
+  function renderGuideModal(activeRoute) {
+    const key = MENU_GUIDES[activeRoute] ? activeRoute : 'dashboard';
+    const g = MENU_GUIDES[key];
+    return '<div class="modal-backdrop" id="guideBackdrop">' +
+      '<div class="modal-box" style="max-width:720px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            '<div style="width:40px;height:40px;border-radius:12px;background:#eff6ff;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + C.ico('help', 22) + '</div>' +
+            '<div><div class="eyebrow">Pusat Bantuan &amp; Tata Cara Penggunaan</div><h3 style="margin:2px 0;color:var(--navy);">' + esc(g.judul) + '</h3></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-sm btn-outline" id="btnCloseGuide">&times;</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border);">' +
+          Object.keys(MENU_GUIDES).map(function (k) {
+            const act = k === key;
+            return '<button type="button" class="btn btn-sm ' + (act ? 'btn-primary' : 'btn-outline') + '" style="height:28px;font-size:11.5px;padding:0 10px;" data-guide-tab="' + k + '">' + esc(MENU_GUIDES[k].label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:var(--surface-low);font-size:12.5px;margin-bottom:12px;">' +
+          '<div><strong>Hak Akses:</strong> ' + esc(g.peran) + '</div>' +
+          '<div style="margin-top:4px;color:var(--text-variant);">' + esc(g.ringkasan) + '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:14px;">' +
+          '<div style="font-size:12.5px;font-weight:800;text-transform:uppercase;color:var(--navy);margin-bottom:8px;">Tata Cara Penggunaan Langkah demi Langkah:</div>' +
+          '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#1e293b;">' +
+            g.langkah.map(function (stText) { return '<li>' + esc(stText) + '</li>'; }).join('') +
+          '</ol>' +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:10px;background:#fefce8;border:1px solid #fde68a;color:#854d0e;font-size:12.5px;">' +
+          '<strong>Tips Penting:</strong> ' + esc(g.tips) +
+        '</div>' +
+        '<div style="display:flex;justify-content:flex-end;margin-top:16px;">' +
+          '<button type="button" class="btn btn-navy" id="btnOkGuide">Mengerti, Tutup Petunjuk</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   global.SiMantapViews = {
     renderLogin: renderLogin,
     renderDarurat: renderDarurat,
@@ -1413,6 +1626,8 @@
     renderLaporan: renderLaporan,
     renderAudit: renderAudit,
     renderPengaturan: renderPengaturan,
+    renderGuideModal: renderGuideModal,
+    MENU_GUIDES: MENU_GUIDES,
     filterAssets: filterAssets
   };
 })(window);

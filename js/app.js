@@ -339,6 +339,11 @@
       await syncBoot(true);
     };
 
+    const btnGuide = document.getElementById('btnOpenGuide');
+    if (btnGuide) btnGuide.onclick = function () {
+      openGuideModal(state.route || 'dashboard');
+    };
+
     const gs = document.getElementById('globalSearchInput');
     if (gs) {
       gs.oninput = function () {
@@ -1227,6 +1232,22 @@
       s.onload = resolve;
       s.onerror = function () { reject(new Error('Gagal memuat pustaka Excel.')); };
       document.head.appendChild(s);
+    });
+  }
+
+  function openGuideModal(routeKey) {
+    const modal = document.getElementById('modalRoot');
+    if (!modal) return;
+    modal.innerHTML = V.renderGuideModal(routeKey || state.route || 'dashboard');
+    const close = function () { modal.innerHTML = ''; };
+    const b1 = document.getElementById('btnCloseGuide');
+    const b2 = document.getElementById('btnOkGuide');
+    const bd = document.getElementById('guideBackdrop');
+    if (b1) b1.onclick = close;
+    if (b2) b2.onclick = close;
+    if (bd) bd.onclick = function (e) { if (e.target === bd) close(); };
+    modal.querySelectorAll('[data-guide-tab]').forEach(function (btn) {
+      btn.onclick = function () { openGuideModal(btn.getAttribute('data-guide-tab')); };
     });
   }
 
