@@ -107,7 +107,9 @@
 
     try {
       const payload = { action: action, data: data || {} };
-      if (Sesi.token) payload.token = Sesi.token; // Token selalu di body POST, bukan query string
+      if (Sesi.token && !Sesi.demoMode && !/^(auth\.|verify\.qr)/.test(action)) {
+        payload.token = Sesi.token; // Token selalu di body POST, bukan query string
+      }
       if (isWrite && reqId) payload.reqId = reqId;
 
       const res = await fetch(CFG.GAS_URL, {
@@ -129,7 +131,7 @@
 
   async function api(action, data, opts) {
     opts = opts || {};
-    if (Sesi.demoMode || opts.forceDemo) {
+    if (!opts.forceLive && (Sesi.demoMode || opts.forceDemo)) {
       return SimDB.handle(action, data);
     }
     if (!isGasUrlConfigured()) {
@@ -662,6 +664,7 @@
       if (action === 'user.list') return { success: true, data: { users: db.users } };
       if (action === 'rahasia.status') return { success: true, data: { GOOGLE_CLIENT_ID: { ada: false, samar: '' }, FONNTE_TOKEN: { ada: false, samar: '' }, EMERGENCY_USER: { ada: true, samar: 'darurat' } } };
       if (action === 'migrasi.scan') return { success: true, data: { source: { name: 'Database_BMD_Lama_Simulasi', id: 'SIM-SRC' }, dryRun: true, report: { OPD: { source: 5, inserted: 0, updated: 0, skipped: 5 }, AsetBMD: { source: 120, inserted: 114, updated: 6, skipped: 0 } }, warnings: ['Simulasi Dry-Run aktif (tidak menulis ke spreadsheet).'] } };
+      if (action === 'auth.darurat' || action === 'auth.google') return { success: false, message: 'Login server tidak tersedia dalam Mode Simulasi offline. Isi GAS_URL di config.js terlebih dahulu.' };
       return { success: true, data: null, message: 'Aksi simulasi berhasil.' };
     }
   };

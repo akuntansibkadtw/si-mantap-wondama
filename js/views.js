@@ -93,8 +93,13 @@
         '</div>' +
         '<form id="formDarurat" style="display:flex;flex-direction:column;gap:12px;">' +
           '<div class="field"><label>Nama Pengguna</label><input class="input" name="username" value="darurat" required autocomplete="username"></div>' +
-          '<div class="field"><label>Kata Sandi Darurat</label><input class="input" type="password" name="password" placeholder="Masukkan sandi dari log setup..." required autocomplete="current-password"></div>' +
-          '<button type="submit" class="btn btn-navy btn-lg">' + C.ico('lock', 18) + ' Masuk Superadmin</button>' +
+          '<div class="field"><label>Kata Sandi Darurat</label>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<input class="input" id="inpDaruratPass" name="password" type="password" placeholder="Masukkan sandi dari log setupAppEnvironment..." required autocomplete="current-password" style="flex:1;">' +
+              '<button type="button" class="btn btn-outline" id="btnToggleDaruratPass" title="Lihat/Sembunyikan Sandi">' + C.ico('eye', 16) + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<button type="submit" id="btnDaruratSubmit" class="btn btn-navy btn-lg">' + C.ico('lock', 18) + ' Masuk Superadmin</button>' +
           '<a href="#/login" style="text-align:center;font-size:12.5px;color:var(--primary);margin-top:4px;">&larr; Kembali ke Login Normal</a>' +
         '</form>' +
       '</div>' +

@@ -197,7 +197,7 @@
 
   async function initGoogleSignIn() {
     const hint = document.getElementById('gsiHint');
-    const res = await C.api('auth.config', {});
+    const res = await C.api('auth.config', {}, { forceLive: true });
     const cid = res && res.success && res.data && res.data.googleClientId;
     if (!cid) {
       if (hint) hint.innerHTML = 'Google Client ID belum diisi. Superadmin dapat masuk melalui <code>#/darurat</code> untuk mengaturnya.';
@@ -210,7 +210,7 @@
         client_id: cid,
         callback: async function (resp) {
           C.toast('Memverifikasi akun Google...', 'warn');
-          const loginRes = await C.api('auth.google', { idToken: resp.credential });
+          const loginRes = await C.api('auth.google', { idToken: resp.credential }, { forceLive: true });
           if (loginRes && loginRes.success && loginRes.data) {
             C.Sesi.save(loginRes.data.token, loginRes.data.me, false);
             state.boot = loginRes.data.boot;
@@ -243,20 +243,42 @@
   }
 
   function bindPublicEvents() {
+    const tglPass = document.getElementById('btnToggleDaruratPass');
+    const inpPass = document.getElementById('inpDaruratPass');
+    if (tglPass && inpPass) {
+      tglPass.onclick = function () {
+        inpPass.type = inpPass.type === 'password' ? 'text' : 'password';
+      };
+    }
+
     const fDarurat = document.getElementById('formDarurat');
     if (fDarurat) {
       fDarurat.onsubmit = async function (e) {
         e.preventDefault();
-        const fd = new FormData(fDarurat);
-        const res = await C.api('auth.darurat', { username: fd.get('username'), password: fd.get('password') });
-        if (res && res.success && res.data) {
-          C.Sesi.save(res.data.token, res.data.me, false);
-          state.boot = res.data.boot;
-          C.Store.set('boot_' + res.data.me.email, res.data.boot);
-          C.toast('Berhasil masuk sebagai Superadmin Darurat. Segera rotasi sandi di Pengaturan.');
-          go('pengaturan');
-        } else {
-          C.toast((res && res.message) || 'Login darurat ditolak.', 'err');
+        const btn = document.getElementById('btnDaruratSubmit');
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Menghubungkan ke server...'; }
+        try {
+          const fd = new FormData(fDarurat);
+          const res = await C.api('auth.darurat', {
+            username: String(fd.get('username') || '').trim(),
+            password: String(fd.get('password') || '').trim()
+          }, { forceLive: C.isGasUrlConfigured() });
+          if (res && res.success && res.data) {
+            C.Sesi.save(res.data.token, res.data.me, false);
+            state.boot = res.data.boot;
+            C.Store.set('boot_' + res.data.me.email, res.data.boot);
+            state.setTab = 'rahasia';
+            const rs = await C.api('rahasia.status', {});
+            if (rs && rs.success) state.rahasiaStatus = rs.data || {};
+            schedulePoll();
+            C.toast('Berhasil masuk sebagai Superadmin Darurat. Segera isi Google Client ID & rotasi sandi.');
+            go('pengaturan');
+          } else {
+            C.toast((res && res.message) || 'Login darurat ditolak.', 'err');
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
         }
       };
     }
