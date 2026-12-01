@@ -1,0 +1,1168 @@
+/**
+ * ============================================================================
+ * SI-MANTAP — Seluruh Modul Tampilan Antarmuka (Views)
+ * Mengacu pada DESIGN.md ("Wondama Mantap Modern Gov") & 12 Layar Stitch
+ * ============================================================================
+ */
+(function (global) {
+  'use strict';
+  const C = global.SiMantapCore;
+  const QR = global.SiMantapQR;
+  const esc = C.esc;
+
+  // ---------------- 1. LOGIN & VERIFIKASI PUBLIK & DARURAT ----------------
+  function renderLogin(state) {
+    const gasReady = C.isGasUrlConfigured();
+    const roleHint = state.loginRole || 'operator';
+    return '<div class="login-page">' +
+      '<div class="login-card">' +
+        '<div class="login-left">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">' +
+              C.crestSvg(44) +
+              '<div>' +
+                '<div style="font-size:18px;font-weight:800;letter-spacing:0.03em;">SI-MANTAP</div>' +
+                '<div style="font-size:11px;color:#cbd5e1;letter-spacing:0.08em;text-transform:uppercase;">Kabupaten Teluk Wondama</div>' +
+              '</div>' +
+              '<span class="badge badge-info" style="margin-left:auto;">v' + esc(C.CFG.APP_VERSION || '1.0.0') + '</span>' +
+            '</div>' +
+            '<h1 style="font-size:30px;font-weight:800;line-height:1.18;margin:0 0 12px;">Kelola Aset Daerah Lebih Tertib, Akurat, Terintegrasi</h1>' +
+            '<p style="color:#dbeafe;font-size:14px;margin:0 0 22px;">Sistem informasi inventarisasi, pencocokan fisik QR Code, dan penatausahaan Barang Milik Daerah (BMD) berbasis Permendagri No. 19 Tahun 2016 jo. Permendagri No. 7 Tahun 2024.</p>' +
+            '<div class="pillar"><div style="color:#93c5fd;">' + C.ico('db', 20) + '</div><div><div style="font-weight:700;font-size:13.5px;">Single Source of Truth OPD &amp; BPKAD</div><div style="font-size:12px;color:#cbd5e1;">Sinkronisasi data KIB A–F &amp; Aset Lainnya secara terpusat.</div></div></div>' +
+            '<div class="pillar"><div style="color:#fde68a;">' + C.ico('qr', 20) + '</div><div><div style="font-weight:700;font-size:13.5px;">Pencocokan Fisik &amp; Label QR HMAC</div><div style="font-size:12px;color:#cbd5e1;">Scan kamera ponsel di lapangan &amp; validasi keaslian kriptografis.</div></div></div>' +
+            '<div class="pillar"><div style="color:#86efac;">' + C.ico('lock', 20) + '</div><div><div style="font-weight:700;font-size:13.5px;">Penguncian Data Valid &amp; Audit Trail</div><div style="font-size:12px;color:#cbd5e1;">Aset tervalidasi terkunci otomatis dengan jejak perubahan transparan.</div></div></div>' +
+          '</div>' +
+          '<div style="margin-top:24px;font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:8px;">' +
+            C.ico('shield', 16) + '<span>Pemerintah Kabupaten Teluk Wondama — Papua Barat</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="login-right">' +
+          '<div style="max-width:400px;width:100%;margin:0 auto;">' +
+            '<div style="margin-bottom:18px;">' +
+              '<h2 style="margin:0;font-size:22px;font-weight:800;color:var(--navy);">Masuk ke SI-MANTAP</h2>' +
+              '<p style="margin:4px 0 0;color:var(--text-muted);font-size:13px;">Gunakan akun Google dinas yang terdaftar di BPKAD atau pratinjau simulasi.</p>' +
+            '</div>' +
+            (!gasReady
+              ? '<div style="padding:12px 14px;border-radius:12px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;font-size:12.5px;margin-bottom:16px;">' +
+                  '<strong>Konfigurasi <code>GAS_URL</code> belum lengkap:</strong> Isi URL Web App Google Apps Script di <code>frontend/js/config.js</code> agar terhubung ke Google Sheets &amp; Drive.<br>' +
+                  'Untuk mencoba seluruh alur antarmuka secara offline, gunakan tombol <strong>Mode Pratinjau Simulasi</strong> di bawah.' +
+                '</div>'
+              : '') +
+            '<div style="margin-bottom:16px;">' +
+              '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Pilih Peran (Untuk Mode Simulasi / Info Akses)</div>' +
+              '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-low);padding:5px;border-radius:12px;">' +
+                ['operator', 'verifikator', 'pimpinan'].map(function (r) {
+                  const lbl = r === 'operator' ? 'Pengurus OPD' : (r === 'verifikator' ? 'Verifikator BPKAD' : 'Pimpinan');
+                  const act = roleHint === r;
+                  return '<button type="button" class="btn btn-sm ' + (act ? 'btn-primary' : 'btn-outline') + '" style="border:none;" data-action="pick-login-role" data-role="' + r + '">' + lbl + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            (gasReady
+              ? '<div id="googleSignInWrap" style="margin-bottom:14px;">' +
+                  '<div id="g_id_signin_btn" style="min-height:44px;display:flex;justify-content:center;"></div>' +
+                  '<p id="gsiHint" style="font-size:11.5px;color:var(--text-muted);text-align:center;margin:8px 0 0;">Memuat tombol masuk Google...</p>' +
+                '</div>'
+              : '') +
+            '<button type="button" id="btnDemoLogin" class="btn btn-navy btn-lg" style="width:100%;margin-bottom:12px;">' +
+              C.ico('grid', 18) + '<span>Masuk Mode Pratinjau Simulasi (' + (roleHint === 'operator' ? 'Pengurus OPD' : roleHint === 'verifikator' ? 'Verifikator BPKAD' : 'Pimpinan') + ')</span>' +
+            '</button>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;">' +
+              '<a href="#/verify" style="color:var(--primary);font-weight:600;">Verifikasi QR Aset / Dokumen &rarr;</a>' +
+              '<span style="color:var(--text-muted);">RBAC Terisolasi per OPD</span>' +
+            '</div>' +
+            '<div style="margin-top:20px;padding:10px 12px;border-radius:10px;background:var(--surface-low);font-size:11.5px;color:var(--text-variant);display:flex;gap:8px;align-items:center;">' +
+              C.ico('shield', 16) + '<span>Autentikasi Google ID Token + Sesi HMAC-SHA256 Statis Tanpa Rahasia di Browser.</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // Halaman Login Darurat terpisah (tidak ditautkan dari UI publik per R9)
+  function renderDarurat() {
+    return '<div class="login-page">' +
+      '<div class="card" style="max-width:440px;width:100%;padding:28px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">' +
+          C.crestSvg(36) +
+          '<div><div style="font-weight:800;font-size:17px;color:var(--navy);">Akses Darurat Superadmin</div><div style="font-size:12px;color:var(--text-muted);">BPKAD Kabupaten Teluk Wondama</div></div>' +
+        '</div>' +
+        '<div style="padding:10px 12px;background:#fee2e2;color:#991b1b;border-radius:10px;font-size:12px;margin-bottom:14px;">' +
+          'Gunakan hanya untuk setup awal <code>GOOGLE_CLIENT_ID</code> atau pemulihan akses. Salah 5&times; otomatis terkunci 15 menit.' +
+        '</div>' +
+        '<form id="formDarurat" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<div class="field"><label>Nama Pengguna</label><input class="input" name="username" value="darurat" required autocomplete="username"></div>' +
+          '<div class="field"><label>Kata Sandi Darurat</label><input class="input" type="password" name="password" placeholder="Masukkan sandi dari log setup..." required autocomplete="current-password"></div>' +
+          '<button type="submit" class="btn btn-navy btn-lg">' + C.ico('lock', 18) + ' Masuk Superadmin</button>' +
+          '<a href="#/login" style="text-align:center;font-size:12.5px;color:var(--primary);margin-top:4px;">&larr; Kembali ke Login Normal</a>' +
+        '</form>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderPublicVerify(state) {
+    const res = state.verifyResult;
+    const d = res && res.data;
+    return '<div class="login-page">' +
+      '<div class="card" style="max-width:620px;width:100%;padding:28px;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;">' + C.crestSvg(36) +
+            '<div><div style="font-weight:800;font-size:17px;color:var(--navy);">Verifikasi Keaslian QR SI-MANTAP</div><div style="font-size:12px;color:var(--text-muted);">Validasi Kriptografis HMAC BMD Teluk Wondama</div></div>' +
+          '</div>' +
+          '<a href="#/login" class="btn btn-sm btn-outline">Login</a>' +
+        '</div>' +
+        '<form id="formVerifyQr" style="display:flex;gap:8px;margin-bottom:16px;">' +
+          '<input class="input" name="kode" placeholder="Masukkan Kode QR (mis. WND-AST-WND001 atau VRF-...)" value="' + esc(state.verifyQuery || '') + '" required>' +
+          '<button class="btn btn-primary" type="submit">' + C.ico('search', 16) + ' Cek</button>' +
+        '</form>' +
+        (res
+          ? (res.success && d
+              ? '<div style="padding:16px;border-radius:12px;background:' + (d.authentic ? '#ecfdf5' : '#fee2e2') + ';border:1px solid ' + (d.authentic ? '#a7f3d0' : '#fecaca') + ';">' +
+                  '<div style="font-weight:800;font-size:15px;color:' + (d.authentic ? '#15803d' : '#b91c1c') + ';margin-bottom:8px;">' + esc(res.message) + '</div>' +
+                  (d.jenis === 'ASET_BMD'
+                    ? '<div class="grid-2" style="font-size:13px;gap:8px;">' +
+                        '<div><strong>Kode QR:</strong> <span class="mono">' + esc(d.kode) + '</span></div>' +
+                        '<div><strong>No. Register:</strong> <span class="mono">' + esc(d.noRegistrasi) + '</span></div>' +
+                        '<div><strong>Nama Barang:</strong> ' + esc(d.namaBarang) + '</div>' +
+                        '<div><strong>Golongan:</strong> ' + esc(d.golongan) + '</div>' +
+                        '<div><strong>OPD:</strong> ' + esc(d.opdNama) + '</div>' +
+                        '<div><strong>Kondisi:</strong> ' + esc(d.kondisi) + '</div>' +
+                        '<div><strong>Status:</strong> ' + C.statusBadge(d.statusValidasi) + '</div>' +
+                      '</div>'
+                    : '<div style="font-size:13px;"><strong>No. Registrasi:</strong> ' + esc(d.regId) + '<br><strong>Judul:</strong> ' + esc(d.judul) + '<br><strong>Diterbitkan:</strong> ' + C.fmtDateTime(d.diterbitkanPada) + '</div>') +
+                '</div>'
+              : '<div style="padding:14px;border-radius:12px;background:#fee2e2;color:#991b1b;font-size:13px;">' + esc(res.message) + '</div>')
+          : '<div style="font-size:13px;color:var(--text-muted);">Pindai QR Code pada stiker aset BMD atau Tanda Terima A4 BPKAD untuk memeriksa keasliannya.</div>') +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 2. SHELL UTAMA (SIDEBAR + TOPBAR) ----------------
+  function renderShell(state, bodyHtml) {
+    const me = C.Sesi.me || {};
+    const boot = state.boot || {};
+    const assets = boot.assets || [];
+    const usulan = boot.usulan || [];
+    const opds = boot.opds || [];
+    const myOpd = opds.find(function (o) { return o.OpdID === me.opdId; });
+
+    const waitCount = assets.filter(function (a) { return a.StatusValidasi === 'Menunggu Verifikasi'; }).length;
+    const fixCount = assets.filter(function (a) { return a.StatusValidasi === 'Perlu Perbaikan'; }).length;
+    const usulPending = usulan.filter(function (u) { return u.StatusUsulan === 'Menunggu Persetujuan'; }).length;
+
+    const isOp = me.role === 'operator';
+    const isAdmin = me.role === 'verifikator' || me.role === 'superadmin';
+    const isLead = me.role === 'pimpinan';
+    const route = state.route || 'dashboard';
+
+    const menu = [
+      { id: 'dashboard', label: 'Dashboard', ico: 'grid', show: true },
+      { id: 'aset', label: 'Daftar Aset BMD', ico: 'box', badge: String(assets.length), show: true },
+      { id: 'input', label: 'Form Input Aset', ico: 'plus', badge: '5 Tahap', badgeCls: 'gold', show: !isLead },
+      { id: 'impor', label: 'Impor Massal XLS/CSV', ico: 'upload', show: !isLead },
+      { id: 'cek-lapangan', label: 'Cek Fisik & Scan QR', ico: 'scan', show: !isLead },
+      { id: 'label-qr', label: 'Cetak Label QR', ico: 'qr', show: true },
+      { id: 'antrean', label: 'Antrean Verifikasi', ico: 'checkCircle', badge: waitCount ? String(waitCount) : '', badgeCls: 'amber', show: isAdmin },
+      { id: 'usulan', label: 'Usulan Pemutakhiran', ico: 'sync', badge: (usulPending || fixCount) ? String(usulPending || fixCount) : '', badgeCls: 'red', show: !isLead },
+      { id: 'laporan', label: 'Laporan & Ekspor', ico: 'chart', show: true },
+      { id: 'audit', label: 'Log Aktivitas / Audit', ico: 'history', show: true },
+      { id: 'pengaturan', label: 'Pengaturan & Migrasi', ico: 'settings', show: !isLead }
+    ];
+
+    const roleLabel = me.role === 'superadmin' ? 'Superadmin BMD' :
+      (me.role === 'verifikator' ? 'Verifikator BPKAD' :
+        (me.role === 'pimpinan' ? 'Pimpinan & Pengawas' : 'Pengurus Barang OPD'));
+
+    return '<div class="app-shell">' +
+      '<div id="mobileBackdrop" class="mobile-backdrop"></div>' +
+      '<aside id="appSidebar" class="sidebar no-print">' +
+        '<div class="sidebar-top">' +
+          '<div class="brand-box">' +
+            '<div class="brand-left">' +
+              C.crestSvg(36) +
+              '<div><div class="brand-title">SI-MANTAP</div><div class="brand-sub">Teluk Wondama</div></div>' +
+            '</div>' +
+            '<span class="badge badge-info">' + (C.Sesi.demoMode ? 'Simulasi' : 'Live') + '</span>' +
+          '</div>' +
+          '<div class="role-pill-side">' +
+            '<span>' + esc(roleLabel) + '</span>' + C.ico('shield', 15) +
+          '</div>' +
+          '<nav class="nav-list">' +
+            menu.filter(function (m) { return m.show; }).map(function (m) {
+              const active = route === m.id || (route === 'review' && m.id === 'antrean') || (route === 'tanda-terima' && m.id === 'aset');
+              return '<button type="button" class="nav-item ' + (active ? 'active' : '') + '" data-nav="' + m.id + '">' +
+                '<span class="nav-item-left">' + C.ico(m.ico, 18) + '<span class="nav-item-label">' + esc(m.label) + '</span></span>' +
+                (m.badge ? '<span class="nav-badge ' + (m.badgeCls || '') + '">' + esc(m.badge) + '</span>' : '') +
+              '</button>';
+            }).join('') +
+          '</nav>' +
+        '</div>' +
+        '<div class="sidebar-bottom">' +
+          '<div class="opd-box">' +
+            '<div class="opd-box-label">' + (isOp ? 'OPD Terdaftar' : 'Koordinator Pengelola') + '</div>' +
+            '<div class="opd-box-name">' + esc(myOpd ? myOpd.NamaOPD : 'BPKAD Kab. Teluk Wondama') + '</div>' +
+          '</div>' +
+          '<button type="button" id="btnLogout" class="btn btn-outline" style="width:100%;background:rgba(220,38,38,0.12);border-color:rgba(220,38,38,0.3);color:#fecaca;">' +
+            C.ico('logout', 16) + '<span>Keluar Akun</span>' +
+          '</button>' +
+        '</div>' +
+      '</aside>' +
+      '<div class="main-wrap">' +
+        '<header class="topbar no-print">' +
+          '<div class="topbar-left">' +
+            '<button type="button" id="btnMenuToggle" class="menu-toggle" aria-label="Menu">' + C.ico('menu', 20) + '</button>' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<span style="font-weight:800;color:var(--navy);">SI-MANTAP</span>' +
+              '<span style="color:#cbd5e1;">|</span>' +
+              '<span class="badge badge-info">Permendagri 7/2024</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="search-global">' +
+            '<span class="search-ico">' + C.ico('search', 16) + '</span>' +
+            '<input id="globalSearchInput" type="text" placeholder="Cari Kode Barang, Register, atau Nama Aset (Ctrl+K)..." value="' + esc(state.filters.q || '') + '">' +
+          '</div>' +
+          '<div class="topbar-right">' +
+            '<span class="perf-chip" title="Telemetri Gas-Scale-Turbo"><span style="width:7px;height:7px;border-radius:99px;background:#16a34a;"></span><span id="perfChipText">' + (C.Perf.lastTotal ? ('0ms UI • API ' + C.Perf.lastTotal + 'ms') : '0ms UI (Cache)') + '</span></span>' +
+            (!isLead ? '<button type="button" class="btn btn-primary btn-sm" data-nav="input">' + C.ico('plus', 15) + '<span>Input Aset</span></button>' : '') +
+            '<button type="button" id="btnSyncNow" class="btn btn-outline btn-sm" title="Sinkronkan Data Terbaru">' + C.ico('sync', 15) + '</button>' +
+            '<div class="user-chip">' +
+              '<div style="text-align:right;line-height:1.2;">' +
+                '<div style="font-weight:700;font-size:12.5px;">' + esc(me.nama || 'Pengguna') + '</div>' +
+                '<div style="font-size:11px;color:var(--text-muted);">' + esc(roleLabel) + '</div>' +
+              '</div>' +
+              '<div class="user-avatar">' + esc((me.nama || 'U').charAt(0).toUpperCase()) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</header>' +
+        '<main class="content">' + bodyHtml + '</main>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 3. DASHBOARD PEMANTAUAN & EKSEKUTIF ----------------
+  function renderDashboard(state) {
+    const boot = state.boot || {};
+    const allAssets = boot.assets || [];
+    const opds = boot.opds || [];
+    const fOpd = state.dashOpd || '';
+    const fKib = state.dashKib || '';
+
+    const filtered = allAssets.filter(function (a) {
+      if (fOpd && a.OpdID !== fOpd) return false;
+      if (fKib && a.GolonganKIB !== fKib) return false;
+      return true;
+    });
+    const sum = C.SimDB.summary(filtered);
+    const total = Math.max(1, sum.totalItem);
+    const pctBaik = Math.round((sum.kondisi.baik / total) * 100);
+    const pctKurang = Math.round((sum.kondisi.kurangBaik / total) * 100);
+    const pctRusak = Math.max(0, 100 - pctBaik - pctKurang);
+
+    // SVG Donut Chart
+    const r = 52;
+    const circ = 2 * Math.PI * r;
+    const lenBaik = (sum.kondisi.baik / total) * circ;
+    const lenKurang = (sum.kondisi.kurangBaik / total) * circ;
+    const lenRusak = (sum.kondisi.rusakBerat / total) * circ;
+
+    const kibOrder = ['KIB A', 'KIB B', 'KIB C', 'KIB D', 'KIB E', 'KIB F'];
+    const maxKibVal = Math.max(1, Math.max.apply(null, kibOrder.map(function (k) { return (sum.byKib[k] && sum.byKib[k].nilai) || 0; })));
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Dashboard Pemantauan Real-Time • Kab. Teluk Wondama</div>' +
+        '<h1 class="page-title">Ikhtisar Tata Kelola Barang Milik Daerah (BMD)</h1>' +
+        '<p class="page-sub">Ringkasan inventarisasi, rasio validasi BPKAD, sebaran kondisi fisik, dan indikator aset bermasalah.</p>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<select id="dashOpdFilter" class="select" style="width:auto;min-width:200px;">' +
+          '<option value="">Semua OPD (' + opds.length + ')</option>' +
+          opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '" ' + (fOpd === o.OpdID ? 'selected' : '') + '>' + esc(o.Singkatan || o.NamaOPD) + '</option>'; }).join('') +
+        '</select>' +
+        '<select id="dashKibFilter" class="select" style="width:auto;">' +
+          '<option value="">Semua KIB (A–F)</option>' +
+          kibOrder.map(function (k) { return '<option value="' + k + '" ' + (fKib === k ? 'selected' : '') + '>' + k + '</option>'; }).join('') +
+        '</select>' +
+        '<button type="button" class="btn btn-primary" data-nav="laporan">' + C.ico('download', 16) + ' Ekspor Laporan</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="kpi-grid-5">' +
+      '<div class="kpi-card grad-blue">' +
+        '<div class="kpi-top"><div class="kpi-ico-circle">' + C.ico('box', 22) + '</div><span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">KIB A–F</span></div>' +
+        '<div class="kpi-label">Total Item Aset</div>' +
+        '<div class="kpi-val tabular">' + sum.totalItem.toLocaleString('id-ID') + '</div>' +
+        '<div class="kpi-foot"><span>Terdaftar di sistem</span><span>' + sum.opdStats.length + ' OPD</span></div>' +
+      '</div>' +
+      '<div class="kpi-card grad-teal">' +
+        '<div class="kpi-top"><div class="kpi-ico-circle">' + C.ico('db', 22) + '</div><span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">Perolehan</span></div>' +
+        '<div class="kpi-label">Total Nilai Perolehan</div>' +
+        '<div class="kpi-val tabular">' + C.rpShort(sum.totalNilai) + '</div>' +
+        '<div class="kpi-foot"><span>Nilai Buku</span><span>' + C.rpShort(sum.totalBuku) + '</span></div>' +
+      '</div>' +
+      '<div class="kpi-card grad-green">' +
+        '<div class="kpi-top"><div class="kpi-ico-circle">' + C.ico('lock', 22) + '</div><span class="badge badge-gold">Tertib BMD</span></div>' +
+        '<div class="kpi-label">Rasio Tervalidasi</div>' +
+        '<div class="kpi-val tabular">' + String(sum.rasioValidasi).replace('.', ',') + '%</div>' +
+        '<div class="kpi-foot"><span>' + sum.status.tervalidasi + ' Aset Terkunci</span><span>Valid BPKAD</span></div>' +
+      '</div>' +
+      '<div class="kpi-card grad-amber">' +
+        '<div class="kpi-top"><div class="kpi-ico-circle">' + C.ico('clock', 22) + '</div><span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">Antrean</span></div>' +
+        '<div class="kpi-label">Menunggu Verifikasi</div>' +
+        '<div class="kpi-val tabular">' + sum.status.menunggu + '</div>' +
+        '<div class="kpi-foot"><span>Draf: ' + sum.status.draft + '</span><span>SLA 14 Hari</span></div>' +
+      '</div>' +
+      '<div class="kpi-card grad-red">' +
+        '<div class="kpi-top"><div class="kpi-ico-circle">' + C.ico('alert', 22) + '</div><span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">Tindak Lanjut</span></div>' +
+        '<div class="kpi-label">Perlu Perbaikan / Masalah</div>' +
+        '<div class="kpi-val tabular">' + sum.status.perbaikan + ' / ' + sum.bermasalah + '</div>' +
+        '<div class="kpi-foot"><span>Revisi BPKAD</span><span>Dok/Foto Kurang</span></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="grid-12">' +
+      '<div class="card col-4">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+          '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Sebaran Kondisi Fisik</h3><div style="font-size:12px;color:var(--text-muted);">Hasil pencocokan lapangan</div></div>' +
+          '<span class="badge badge-info">' + sum.totalItem + ' Item</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">' +
+          '<svg width="140" height="140" viewBox="0 0 140 140">' +
+            '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#e5e7eb" stroke-width="18"/>' +
+            '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#16a34a" stroke-width="18" stroke-dasharray="' + lenBaik + ' ' + circ + '" transform="rotate(-90 70 70)"/>' +
+            '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#f59e0b" stroke-width="18" stroke-dasharray="' + lenKurang + ' ' + circ + '" stroke-dashoffset="-' + lenBaik + '" transform="rotate(-90 70 70)"/>' +
+            '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#dc2626" stroke-width="18" stroke-dasharray="' + lenRusak + ' ' + circ + '" stroke-dashoffset="-' + (lenBaik + lenKurang) + '" transform="rotate(-90 70 70)"/>' +
+            '<text x="70" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="#0b1f44">' + pctBaik + '%</text>' +
+            '<text x="70" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#6b7280">Kondisi Baik</text>' +
+          '</svg>' +
+          '<div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px;">' +
+            '<div style="display:flex;justify-content:space-between;"><span><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#16a34a;margin-right:6px;"></span>Baik</span><strong class="tabular">' + sum.kondisi.baik + ' (' + pctBaik + '%)</strong></div>' +
+            '<div style="display:flex;justify-content:space-between;"><span><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#f59e0b;margin-right:6px;"></span>Kurang Baik</span><strong class="tabular">' + sum.kondisi.kurangBaik + ' (' + pctKurang + '%)</strong></div>' +
+            '<div style="display:flex;justify-content:space-between;"><span><span style="display:inline-block;width:10px;height:10px;border-radius:99px;background:#dc2626;margin-right:6px;"></span>Rusak Berat</span><strong class="tabular">' + sum.kondisi.rusakBerat + ' (' + pctRusak + '%)</strong></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card col-8">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+          '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Rekapitulasi Nilai Aset per Golongan KIB A–F</h3><div style="font-size:12px;color:var(--text-muted);">Standar Kodefikasi Permendagri No. 7 Tahun 2024</div></div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          kibOrder.map(function (k) {
+            const info = sum.byKib[k] || { count: 0, nilai: 0 };
+            const w = Math.max(4, Math.round((info.nilai / maxKibVal) * 100));
+            return '<div style="display:grid;grid-template-columns:70px 1fr 150px;align-items:center;gap:10px;font-size:12.5px;">' +
+              '<strong>' + k + '</strong>' +
+              '<div style="background:#eef2ff;height:14px;border-radius:99px;overflow:hidden;"><div style="width:' + (info.nilai ? w : 0) + '%;height:100%;background:linear-gradient(90deg,#2563eb,#0891b2);border-radius:99px;"></div></div>' +
+              '<div style="text-align:right;" class="tabular"><strong>' + C.rpShort(info.nilai) + '</strong> <span style="color:var(--text-muted);">(' + info.count + ')</span></div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card card-flush">' +
+      '<div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">' +
+        '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Progres Pemutakhiran &amp; Kepatuhan Lintas OPD</h3><div style="font-size:12px;color:var(--text-muted);">Klik baris OPD untuk menyaring daftar aset terkait</div></div>' +
+      '</div>' +
+      '<div class="table-wrap">' +
+        '<table class="data-table"><thead><tr><th>Perangkat Daerah (OPD)</th><th>Item Aset</th><th>Total Nilai</th><th>Tervalidasi</th><th>Menunggu</th><th>Revisi</th><th>Rasio Tertib</th></tr></thead><tbody>' +
+        (sum.opdStats.length ? sum.opdStats.map(function (o) {
+          return '<tr style="cursor:pointer;" data-action="filter-opd-jump" data-opd="' + esc(o.opdId) + '">' +
+            '<td><strong>' + esc(o.nama) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(o.namaLengkap) + '</div></td>' +
+            '<td class="tabular">' + o.count + '</td>' +
+            '<td class="tabular"><strong>' + C.rpShort(o.nilai) + '</strong></td>' +
+            '<td><span class="badge badge-valid">' + o.valid + '</span></td>' +
+            '<td><span class="badge badge-wait">' + o.menunggu + '</span></td>' +
+            '<td><span class="badge badge-fix">' + o.perbaikan + '</span></td>' +
+            '<td class="tabular"><strong>' + o.rasioValid + '%</strong></td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data aset.</td></tr>') +
+        '</tbody></table>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 4. DAFTAR ASET BMD (7 FILTER + DETAIL + EKSPOR) ----------------
+  function filterAssets(state) {
+    const assets = (state.boot && state.boot.assets) || [];
+    const f = state.filters;
+    const q = String(f.q || '').trim().toLowerCase();
+    return assets.filter(function (a) {
+      if (f.kib && a.GolonganKIB !== f.kib) return false;
+      if (f.opd && a.OpdID !== f.opd) return false;
+      if (f.kondisi && a.Kondisi !== f.kondisi) return false;
+      if (f.status && a.StatusValidasi !== f.status) return false;
+      if (f.penggunaan && a.StatusPenggunaan !== f.penggunaan) return false;
+      if (f.tahun && String(a.TahunPerolehan) !== String(f.tahun)) return false;
+      if (q) {
+        const hay = (a.KodeBarang + ' ' + a.NoRegistrasi + ' ' + a.NamaBarang + ' ' + a.MerkTipe + ' ' + a.NamaPengguna + ' ' + a.NipPengguna + ' ' + a.Ruangan).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderAsetList(state) {
+    const boot = state.boot || {};
+    const opds = boot.opds || [];
+    const opdMap = {}; opds.forEach(function (o) { opdMap[o.OpdID] = o; });
+    const list = filterAssets(state);
+    const f = state.filters;
+    const isLead = C.Sesi.me && C.Sesi.me.role === 'pimpinan';
+    const years = Array.from(new Set((boot.assets || []).map(function (a) { return String(a.TahunPerolehan); }).filter(Boolean))).sort().reverse();
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Modul Inventarisasi BMD • KIB A–F &amp; Aset Lainnya</div>' +
+        '<h1 class="page-title">Daftar Aset Barang Milik Daerah</h1>' +
+        '<p class="page-sub">Menampilkan <strong>' + list.length + '</strong> aset terfilter secara instan (0ms client-side cache).</p>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-outline" id="btnExportCsv">' + C.ico('download', 16) + ' Ekspor CSV</button>' +
+        '<button type="button" class="btn btn-outline" id="btnExportXlsx">' + C.ico('file', 16) + ' Ekspor Excel</button>' +
+        (!isLead ? '<button type="button" class="btn btn-soft" data-nav="impor">' + C.ico('upload', 16) + ' Impor Massal</button>' : '') +
+        (!isLead ? '<button type="button" class="btn btn-primary" data-nav="input">' + C.ico('plus', 16) + ' Tambah Aset</button>' : '') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="grid-3" style="margin-bottom:12px;">' +
+        '<div class="field"><label>Pencarian Cepat (Kode / Register / Nama / NIP)</label><input id="asetSearchInput" class="input" type="text" placeholder="Ketik kata kunci..." value="' + esc(f.q || '') + '"></div>' +
+        '<div class="field"><label>Golongan KIB</label><select class="select" data-filter="kib">' +
+          '<option value="">Semua KIB (A–F)</option>' +
+          ['KIB A', 'KIB B', 'KIB C', 'KIB D', 'KIB E', 'KIB F', 'Aset Lainnya'].map(function (k) { return '<option value="' + k + '" ' + (f.kib === k ? 'selected' : '') + '>' + k + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Perangkat Daerah (OPD)</label><select class="select" data-filter="opd">' +
+          '<option value="">Semua OPD</option>' +
+          opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '" ' + (f.opd === o.OpdID ? 'selected' : '') + '>' + esc(o.Singkatan || o.NamaOPD) + '</option>'; }).join('') +
+        '</select></div>' +
+      '</div>' +
+      '<div class="grid-3">' +
+        '<div class="field"><label>Status Validasi</label><select class="select" data-filter="status">' +
+          '<option value="">Semua Status</option>' +
+          ['Draft', 'Menunggu Verifikasi', 'Perlu Perbaikan', 'Tervalidasi'].map(function (s) { return '<option value="' + s + '" ' + (f.status === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Kondisi Fisik</label><select class="select" data-filter="kondisi">' +
+          '<option value="">Semua Kondisi</option>' +
+          ['Baik', 'Kurang Baik', 'Rusak Berat'].map(function (k) { return '<option value="' + k + '" ' + (f.kondisi === k ? 'selected' : '') + '>' + k + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Tahun Perolehan</label><select class="select" data-filter="tahun">' +
+          '<option value="">Semua Tahun</option>' +
+          years.map(function (y) { return '<option value="' + y + '" ' + (f.tahun === y ? 'selected' : '') + '>' + y + '</option>'; }).join('') +
+        '</select></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card card-flush">' +
+      '<div class="table-wrap">' +
+        '<table class="data-table"><thead><tr>' +
+          '<th>Kode / Register</th><th>Nama Barang &amp; Spesifikasi</th><th>OPD &amp; Ruangan</th><th>Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
+        '</tr></thead><tbody>' +
+        (list.length ? list.map(function (a) {
+          const opd = opdMap[a.OpdID];
+          const locked = a.Terkunci === 'YA' || a.StatusValidasi === 'Tervalidasi';
+          return '<tr>' +
+            '<td><div class="mono" style="font-weight:700;font-size:12px;">' + esc(a.KodeBarang) + '</div><div class="mono" style="font-size:11px;color:var(--text-muted);">' + esc(a.NoRegistrasi) + '</div><span class="badge badge-info" style="margin-top:4px;">' + esc(a.GolonganKIB) + '</span></td>' +
+            '<td><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + ' • Thn ' + esc(a.TahunPerolehan) + '</div><div style="font-size:11.5px;color:var(--primary);">Pemegang: ' + esc(a.NamaPengguna || '-') + '</div></td>' +
+            '<td><strong>' + esc(opd ? opd.Singkatan : a.OpdID) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.UnitKerja || '') + ' — ' + esc(a.Ruangan || '-') + '</div></td>' +
+            '<td class="tabular"><strong>' + C.rp(a.NilaiPerolehan) + '</strong><div style="font-size:11px;color:var(--text-muted);">Buku: ' + C.rpShort(a.NilaiBuku) + '</div></td>' +
+            '<td><span class="badge ' + (a.Kondisi === 'Baik' ? 'badge-valid' : a.Kondisi === 'Kurang Baik' ? 'badge-wait' : 'badge-fix') + '">' + esc(a.Kondisi) + '</span></td>' +
+            '<td>' + C.statusBadge(a.StatusValidasi) + (a.CatatanVerifikator && a.StatusValidasi === 'Perlu Perbaikan' ? '<div style="font-size:11px;color:var(--danger);margin-top:3px;max-width:190px;">' + esc(a.CatatanVerifikator) + '</div>' : '') + '</td>' +
+            '<td><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-sm btn-outline" data-action="detail-aset" data-id="' + esc(a.AsetID) + '" title="Detail & QR">' + C.ico('eye', 14) + '</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" data-action="open-tanda-terima" data-id="' + esc(a.AsetID) + '" title="Tanda Terima A4">' + C.ico('print', 14) + '</button>' +
+              (!isLead && !locked ? '<button type="button" class="btn btn-sm btn-soft" data-action="edit-aset" data-id="' + esc(a.AsetID) + '">Edit</button>' : '') +
+              (!isLead && locked ? '<button type="button" class="btn btn-sm btn-outline" data-action="propose-change" data-id="' + esc(a.AsetID) + '" title="Ajukan Mutasi/Perubahan">Usul Ubah</button>' : '') +
+            '</div></td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data aset yang cocok dengan filter.</td></tr>') +
+        '</tbody></table>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 5. FORMULIR INPUT ASET 5 TAHAP (STEPPED WIZARD) ----------------
+  function renderInputWizard(state) {
+    const d = state.draftAsset || {};
+    const step = state.wizardStep || 1;
+    const boot = state.boot || {};
+    const opds = boot.opds || [];
+    const kodes = boot.kodefikasi || [];
+    const me = C.Sesi.me || {};
+    const isOp = me.role === 'operator';
+    const steps = [
+      { n: 1, title: 'Identitas & Kodefikasi' },
+      { n: 2, title: 'Spesifikasi Fisik' },
+      { n: 3, title: 'Perolehan & Nilai' },
+      { n: 4, title: 'Lokasi & Pengguna' },
+      { n: 5, title: 'Kondisi & Lampiran' }
+    ];
+
+    let stepHtml = '';
+    if (step === 1) {
+      stepHtml = '<div class="grid-2">' +
+        '<div class="field"><label>Pilih Referensi Kodefikasi Permendagri</label>' +
+          '<select id="wizPickKode" class="select">' +
+            '<option value="">-- Pilih dari Master Kodefikasi --</option>' +
+            kodes.map(function (k) { return '<option value="' + esc(k.KodeBarang) + '" ' + (d.KodeBarang === k.KodeBarang ? 'selected' : '') + '>' + esc(k.KodeBarang + ' — ' + k.Uraian + ' (' + k.GolonganKIB + ')') + '</option>'; }).join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="field"><label>Golongan KIB *</label><select class="select" data-wiz="GolonganKIB">' +
+          ['KIB A', 'KIB B', 'KIB C', 'KIB D', 'KIB E', 'KIB F', 'Aset Lainnya'].map(function (g) { return '<option value="' + g + '" ' + ((d.GolonganKIB || 'KIB B') === g ? 'selected' : '') + '>' + g + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Kode Barang Permendagri *</label><input class="input mono" data-wiz="KodeBarang" value="' + esc(d.KodeBarang || '') + '" placeholder="cth. 1.3.2.02.01.002" required></div>' +
+        '<div class="field"><label>Nomor Register (Otomatis bila kosong)</label><input class="input mono" data-wiz="NoRegistrasi" value="' + esc(d.NoRegistrasi || '') + '" placeholder="cth. 2026-KIBB-00001"></div>' +
+        '<div class="field col-12" style="grid-column:span 2;"><label>Nama / Jenis Barang *</label><input class="input" data-wiz="NamaBarang" value="' + esc(d.NamaBarang || '') + '" placeholder="cth. Kendaraan Bermotor Penumpang / Laptop Dinas" required></div>' +
+      '</div>';
+    } else if (step === 2) {
+      stepHtml = '<div class="grid-2">' +
+        '<div class="field"><label>Merk / Tipe / Konstruksi</label><input class="input" data-wiz="MerkTipe" value="' + esc(d.MerkTipe || '') + '" placeholder="cth. Toyota Hilux 2.4 V AT / Beton Bertulang"></div>' +
+        '<div class="field"><label>Ukuran / CC / Luas</label><input class="input" data-wiz="UkuranCC" value="' + esc(d.UkuranCC || '') + '" placeholder="cth. 2393 cc / 144 m2"></div>' +
+        '<div class="field"><label>Bahan</label><input class="input" data-wiz="Bahan" value="' + esc(d.Bahan || '') + '" placeholder="cth. Baja / Beton / Elektronik"></div>' +
+        '<div class="field"><label>No. Seri / Rangka / Mesin / Sertifikat / IMB</label><input class="input mono" data-wiz="NoSeriIdentitas" value="' + esc(d.NoSeriIdentitas || '') + '" placeholder="cth. MHF21K... / PB 1024 WX / SHP No..."></div>' +
+      '</div>';
+    } else if (step === 3) {
+      stepHtml = '<div class="grid-2">' +
+        '<div class="field"><label>Tahun Perolehan *</label><input class="input" type="number" data-wiz="TahunPerolehan" value="' + esc(d.TahunPerolehan || new Date().getFullYear()) + '"></div>' +
+        '<div class="field"><label>Asal-Usul Perolehan</label><select class="select" data-wiz="AsalUsul">' +
+          ['APBD', 'Hibah', 'Perolehan Lainnya yang Sah'].map(function (a) { return '<option value="' + a + '" ' + ((d.AsalUsul || 'APBD') === a ? 'selected' : '') + '>' + a + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Nilai Perolehan (Rp) *</label><input class="input tabular" type="number" data-wiz="NilaiPerolehan" value="' + esc(d.NilaiPerolehan || 0) + '"></div>' +
+        '<div class="field"><label>Nilai Buku (Rp)</label><input class="input tabular" type="number" data-wiz="NilaiBuku" value="' + esc(d.NilaiBuku !== undefined ? d.NilaiBuku : (d.NilaiPerolehan || 0)) + '"></div>' +
+      '</div>';
+    } else if (step === 4) {
+      stepHtml = '<div class="grid-2">' +
+        '<div class="field"><label>Perangkat Daerah (OPD)</label><select class="select" data-wiz="OpdID" ' + (isOp ? 'disabled' : '') + '>' +
+          opds.map(function (o) { const sel = (d.OpdID || me.opdId || 'OPD-01') === o.OpdID; return '<option value="' + esc(o.OpdID) + '" ' + (sel ? 'selected' : '') + '>' + esc(o.NamaOPD) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Unit Kerja / Sub-Unit</label><input class="input" data-wiz="UnitKerja" value="' + esc(d.UnitKerja || '') + '" placeholder="cth. Sekretariat Dinas / SMPN 1 Wasior"></div>' +
+        '<div class="field"><label>Ruangan / Titik Penempatan</label><input class="input" data-wiz="Ruangan" value="' + esc(d.Ruangan || '') + '" placeholder="cth. Ruang Bendahara / Pool Garasi"></div>' +
+        '<div class="field"><label>Titik Koordinat GPS (Opsional)</label><div style="display:flex;gap:6px;"><input class="input mono" id="wizGpsInput" data-wiz="KoordinatGPS" value="' + esc(d.KoordinatGPS || '') + '" placeholder="-2.7481, 134.5029"><button type="button" class="btn btn-soft" id="btnWizGps">' + C.ico('pin', 16) + ' Ambil GPS</button></div></div>' +
+        '<div class="field"><label>Nama Pengguna / Penanggung Jawab Barang</label><input class="input" data-wiz="NamaPengguna" value="' + esc(d.NamaPengguna || '') + '"></div>' +
+        '<div class="field"><label>NIP Pemegang Barang</label><input class="input mono" data-wiz="NipPengguna" value="' + esc(d.NipPengguna || '') + '"></div>' +
+        '<div class="field"><label>Jabatan Pemegang</label><input class="input" data-wiz="JabatanPengguna" value="' + esc(d.JabatanPengguna || '') + '"></div>' +
+        '<div class="field"><label>Dokumen Dasar Penggunaan (BAST / SK)</label><input class="input" data-wiz="DasarPenggunaan" value="' + esc(d.DasarPenggunaan || '') + '" placeholder="cth. BAST No. 028/2026"></div>' +
+      '</div>';
+    } else {
+      stepHtml = '<div class="grid-2">' +
+        '<div class="field"><label>Kondisi Fisik Saat Ini *</label><select class="select" data-wiz="Kondisi">' +
+          ['Baik', 'Kurang Baik', 'Rusak Berat'].map(function (k) { return '<option value="' + k + '" ' + ((d.Kondisi || 'Baik') === k ? 'selected' : '') + '>' + k + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Status Penggunaan *</label><select class="select" data-wiz="StatusPenggunaan">' +
+          ['Digunakan Sendiri untuk Tugas & Fungsi', 'Dipinjampakaikan', 'Disewakan', 'Dalam Sengketa', 'Tidak Ditemukan', 'Usulan Penghapusan'].map(function (s) { return '<option value="' + s + '" ' + ((d.StatusPenggunaan || 'Digunakan Sendiri untuk Tugas & Fungsi') === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="field"><label>Unggah Foto Fisik Aset (JPG/PNG, otomatis dikompres)</label>' +
+          '<input type="file" id="wizFotoFile" accept="image/*" class="input" style="padding:6px;">' +
+          '<input class="input" data-wiz="FotoURL" value="' + esc(d.FotoURL || '') + '" placeholder="URL foto Drive terisi otomatis setelah unggah...">' +
+        '</div>' +
+        '<div class="field"><label>Unggah Dokumen Pendukung (BAST/Sertifikat/BPKB PDF/JPG)</label>' +
+          '<input type="file" id="wizDocFile" accept=".pdf,image/*" class="input" style="padding:6px;">' +
+          '<input class="input" data-wiz="DokumenURL" value="' + esc(d.DokumenURL || '') + '" placeholder="URL dokumen Drive terisi otomatis setelah unggah...">' +
+        '</div>' +
+      '</div>';
+    }
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Formulir Bertahap 5 Langkah • Standar Permendagri 7/2024</div>' +
+        '<h1 class="page-title">' + (d.AsetID ? ('Sunting Aset: ' + esc(d.NamaBarang)) : 'Pendaftaran & Registrasi Aset BMD Baru') + '</h1>' +
+      '</div>' +
+      '<button type="button" class="btn btn-outline" data-nav="aset">' + C.ico('back', 16) + ' Kembali ke Daftar</button>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="stepper" style="margin-bottom:20px;">' +
+        steps.map(function (s) {
+          const cls = s.n === step ? 'active' : (s.n < step ? 'done' : '');
+          return '<button type="button" class="step-pill ' + cls + '" data-wiz-step="' + s.n + '">' +
+            '<span class="step-num">' + (s.n < step ? C.ico('check', 14) : s.n) + '</span>' +
+            '<div style="text-align:left;"><div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700;">Tahap ' + s.n + '</div><div style="font-size:12.5px;font-weight:700;">' + esc(s.title) + '</div></div>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+      stepHtml +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">' +
+        '<button type="button" class="btn btn-outline" id="btnWizPrev" ' + (step === 1 ? 'disabled' : '') + '>&larr; Sebelumnya</button>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-soft" id="btnWizSaveDraft">' + C.ico('file', 16) + ' Simpan Draf</button>' +
+          (step < 5
+            ? '<button type="button" class="btn btn-primary" id="btnWizNext">Lanjut Tahap ' + (step + 1) + ' &rarr;</button>'
+            : '<button type="button" class="btn btn-success" id="btnWizSubmit">' + C.ico('checkCircle', 16) + ' Simpan &amp; Ajukan Verifikasi BPKAD</button>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 6. IMPOR MASSAL EXCEL / CSV ----------------
+  function renderImporMassal(state) {
+    const preview = state.importPreview || [];
+    const errors = state.importErrors || [];
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Impor KIB Eksisting • Validasi Otomatis Sebelum Antrean</div>' +
+        '<h1 class="page-title">Impor Massal Aset BMD (Excel .xlsx / CSV)</h1>' +
+        '<p class="page-sub">Unduh templat resmi, isi data KIB, lalu unggah untuk validasi duplikasi &amp; format otomatis.</p>' +
+      '</div>' +
+      '<button type="button" class="btn btn-soft" id="btnDownloadTemplate">' + C.ico('download', 16) + ' Unduh Templat CSV Standar</button>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="grid-2">' +
+        '<div class="field"><label>Pilih File Excel (.xlsx) atau CSV (.csv)</label><input type="file" id="importFileInput" accept=".csv,.xlsx,.xls" class="input" style="padding:6px;"></div>' +
+        '<div class="field"><label>Status Masuk Setelah Impor</label><select id="importTargetStatus" class="select"><option value="0">Simpan sebagai Draft terlebih dahulu</option><option value="1">Langsung Ajukan ke Antrean Verifikasi BPKAD</option></select></div>' +
+      '</div>' +
+      (errors.length ? '<div style="margin-top:14px;padding:12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:12.5px;"><strong>Peringatan Validasi (' + errors.length + ' baris):</strong><br>' + errors.slice(0, 6).map(esc).join('<br>') + '</div>' : '') +
+      (preview.length
+        ? '<div style="margin-top:16px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+              '<strong>Pratinjau Data Valid: ' + preview.length + ' baris siap diimpor</strong>' +
+              '<button type="button" class="btn btn-primary" id="btnRunImportBatch">' + C.ico('upload', 16) + ' Impor ' + preview.length + ' Baris ke Server</button>' +
+            '</div>' +
+            '<div class="table-wrap"><table class="data-table"><thead><tr><th>KodeBarang</th><th>Golongan</th><th>NoRegistrasi</th><th>NamaBarang</th><th>Tahun</th><th>NilaiPerolehan</th><th>Kondisi</th></tr></thead><tbody>' +
+              preview.slice(0, 15).map(function (r) {
+                return '<tr><td class="mono">' + esc(r.KodeBarang) + '</td><td>' + esc(r.GolonganKIB) + '</td><td class="mono">' + esc(r.NoRegistrasi) + '</td><td>' + esc(r.NamaBarang) + '</td><td>' + esc(r.TahunPerolehan) + '</td><td class="tabular">' + C.rp(r.NilaiPerolehan) + '</td><td>' + esc(r.Kondisi) + '</td></tr>';
+              }).join('') +
+            '</tbody></table></div>' +
+          '</div>'
+        : '<div style="margin-top:16px;padding:24px;text-align:center;border:1.5px dashed var(--border);border-radius:12px;color:var(--text-muted);">Belum ada berkas dipilih. Gunakan templat CSV standar dengan kolom: <code>KodeBarang, GolonganKIB, NoRegistrasi, NamaBarang, MerkTipe, TahunPerolehan, NilaiPerolehan, Ruangan, NamaPengguna, NipPengguna, Kondisi</code>.</div>') +
+    '</div>';
+  }
+
+  // ---------------- 7. PENCOCOKAN FISIK & SCANNER QR LAPANGAN ----------------
+  function renderCekLapangan(state) {
+    const assets = (state.boot && state.boot.assets) || [];
+    const selected = assets.find(function (a) { return a.AsetID === state.cekAsetId; }) || assets[0];
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Pencocokan Fisik Lapangan • Mobile Adaptive &amp; Kamera QR</div>' +
+        '<h1 class="page-title">Cek Fisik &amp; Pemindaian QR Aset</h1>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-primary" id="btnStartQrCam">' + C.ico('scan', 16) + ' Buka Kamera Scan QR</button>' +
+        '<button type="button" class="btn btn-outline hidden" id="btnStopQrCam">Tutup Kamera</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="qrCamWrap" class="card hidden" style="text-align:center;">' +
+      '<video id="qrVideo" style="width:100%;max-width:420px;border-radius:12px;background:#000;" playsinline muted></video>' +
+      '<div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Arahkan kamera ponsel/laptop ke stiker QR Code aset SI-MANTAP.</div>' +
+    '</div>' +
+    '<div class="grid-12">' +
+      '<div class="card col-5">' +
+        '<h3 style="margin:0 0 12px;font-size:15px;">Pilih Aset atau Scan Kode QR</h3>' +
+        '<div class="field" style="margin-bottom:12px;"><label>Cari / Pilih Aset</label>' +
+          '<select id="cekSelectAset" class="select">' +
+            assets.map(function (a) { return '<option value="' + esc(a.AsetID) + '" ' + (selected && selected.AsetID === a.AsetID ? 'selected' : '') + '>' + esc(a.NoRegistrasi + ' — ' + a.NamaBarang) + '</option>'; }).join('') +
+          '</select>' +
+        '</div>' +
+        (selected
+          ? '<div style="padding:14px;border-radius:12px;background:var(--surface-low);display:flex;gap:14px;align-items:center;">' +
+              '<div style="background:#fff;padding:6px;border-radius:8px;border:1px solid var(--border);">' + QR.svg((location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(selected.KodeQR || selected.AsetID) + '&sig=' + encodeURIComponent(selected.HmacQR || ''), 88) + '</div>' +
+              '<div style="font-size:12.5px;">' +
+                '<strong>' + esc(selected.NamaBarang) + '</strong><br>' +
+                '<span class="mono">' + esc(selected.KodeBarang) + '</span><br>' +
+                'Lokasi: ' + esc(selected.Ruangan || '-') + '<br>' +
+                'Pemegang: ' + esc(selected.NamaPengguna || '-') + '<br>' +
+                '<div style="margin-top:4px;">' + C.statusBadge(selected.StatusValidasi) + '</div>' +
+              '</div>' +
+            '</div>'
+          : '') +
+      '</div>' +
+      '<div class="card col-7">' +
+        '<h3 style="margin:0 0 14px;font-size:15px;">Checklist Pencocokan Fisik Lapangan</h3>' +
+        (selected
+          ? '<form id="formCekFisik" class="grid-2">' +
+              '<input type="hidden" name="AsetID" value="' + esc(selected.AsetID) + '">' +
+              '<div class="field"><label>Keberadaan Fisik</label><select class="select" name="KeberadaanFisik"><option>Ada</option><option>Tidak Ditemukan</option><option>Dipindahkan Sementara</option></select></div>' +
+              '<div class="field"><label>Kesesuaian Lokasi Riil</label><select class="select" name="KesesuaianLokasi"><option>Sesuai</option><option>Berbeda Ruangan/Unit</option></select></div>' +
+              '<div class="field"><label>Kesesuaian Pemegang/Pengguna</label><select class="select" name="KesesuaianPengguna"><option>Sesuai</option><option>Berbeda Pengguna</option></select></div>' +
+              '<div class="field"><label>Kondisi Fisik Lapangan</label><select class="select" name="KondisiLapangan"><option ' + (selected.Kondisi === 'Baik' ? 'selected' : '') + '>Baik</option><option ' + (selected.Kondisi === 'Kurang Baik' ? 'selected' : '') + '>Kurang Baik</option><option ' + (selected.Kondisi === 'Rusak Berat' ? 'selected' : '') + '>Rusak Berat</option></select></div>' +
+              '<div class="field"><label>Kelengkapan Dokumen</label><select class="select" name="KelengkapanDokumen"><option>Lengkap</option><option>Kurang Sebagian</option><option>Belum Ada Dokumen</option></select></div>' +
+              '<div class="field"><label>Koordinat GPS Lapangan</label><div style="display:flex;gap:6px;"><input class="input mono" id="cekGpsInput" name="KoordinatGPS" value="' + esc(selected.KoordinatGPS || '') + '"><button type="button" class="btn btn-soft" id="btnCekGps">' + C.ico('pin', 15) + '</button></div></div>' +
+              '<div class="field" style="grid-column:span 2;"><label>Foto Bukti Lapangan Terbaru (Opsional)</label><input type="file" id="cekFotoFile" accept="image/*" class="input" style="padding:6px;"><input type="hidden" id="cekFotoUrl" name="FotoBuktiURL"></div>' +
+              '<div class="field" style="grid-column:span 2;"><label>Catatan Lapangan</label><textarea class="textarea" name="CatatanLapangan" placeholder="Catat temuan fisik, nomor seri riil, atau keterangan lain..."></textarea></div>' +
+              '<div style="grid-column:span 2;display:flex;justify-content:flex-end;">' +
+                '<button type="submit" class="btn btn-primary">' + C.ico('check', 16) + ' Simpan Hasil Cek Fisik</button>' +
+              '</div>' +
+            '</form>'
+          : '<div style="color:var(--text-muted);">Belum ada aset tersedia.</div>') +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 8. CETAK MASSAL LABEL STIKER QR CODE ----------------
+  function renderLabelQr(state) {
+    const boot = state.boot || {};
+    const opds = boot.opds || [];
+    const opdMap = {}; opds.forEach(function (o) { opdMap[o.OpdID] = o; });
+    const list = filterAssets(state);
+
+    return '<div class="page-header no-print">' +
+      '<div>' +
+        '<div class="eyebrow">Pelabelan Fisik BMD • QR Code Verifikasi HMAC</div>' +
+        '<h1 class="page-title">Cetak Massal Label Stiker QR Code</h1>' +
+        '<p class="page-sub">Stiker siap cetak (3 kolom per baris) untuk ditempel pada fisik Barang Milik Daerah.</p>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Stiker QR (Ctrl+P)</button>' +
+    '</div>' +
+    '<div class="card no-print" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">' +
+      '<div class="field" style="min-width:200px;"><label>Filter OPD</label><select class="select" data-filter="opd"><option value="">Semua OPD</option>' + opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '" ' + (state.filters.opd === o.OpdID ? 'selected' : '') + '>' + esc(o.Singkatan || o.NamaOPD) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field" style="min-width:160px;"><label>Filter KIB</label><select class="select" data-filter="kib"><option value="">Semua KIB</option>' + ['KIB A', 'KIB B', 'KIB C', 'KIB D', 'KIB E', 'KIB F'].map(function (k) { return '<option value="' + k + '" ' + (state.filters.kib === k ? 'selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+      '<div style="font-size:12.5px;color:var(--text-muted);padding-bottom:8px;">Menampilkan <strong>' + list.length + '</strong> label stiker.</div>' +
+    '</div>' +
+    '<div class="qr-label-grid">' +
+      list.map(function (a) {
+        const opd = opdMap[a.OpdID];
+        const verifyUrl = (location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(a.KodeQR || a.AsetID) + '&sig=' + encodeURIComponent(a.HmacQR || '');
+        return '<div class="qr-sticker">' +
+          '<div style="flex-shrink:0;">' + QR.svg(verifyUrl, 86) + '</div>' +
+          '<div style="min-width:0;font-size:11px;line-height:1.35;">' +
+            '<div style="font-weight:800;color:var(--navy);font-size:10px;text-transform:uppercase;letter-spacing:0.04em;">PEMKAB TELUK WONDAMA</div>' +
+            '<div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(a.NamaBarang) + '</div>' +
+            '<div class="mono" style="font-weight:700;color:var(--primary);">' + esc(a.KodeBarang) + '</div>' +
+            '<div class="mono" style="color:var(--text-muted);">Reg: ' + esc(a.NoRegistrasi) + '</div>' +
+            '<div>' + esc(opd ? opd.Singkatan : a.OpdID) + ' • Thn ' + esc(a.TahunPerolehan) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  // ---------------- 9. ANTREAN VERIFIKASI BPKAD & REVIEW SPLIT-SCREEN ----------------
+  function renderAntrean(state) {
+    const boot = state.boot || {};
+    const assets = boot.assets || [];
+    const usulan = boot.usulan || [];
+    const opds = boot.opds || [];
+    const opdMap = {}; opds.forEach(function (o) { opdMap[o.OpdID] = o; });
+    const tab = state.antreanTab || 'baru';
+
+    const baru = assets.filter(function (a) { return a.StatusValidasi === 'Menunggu Verifikasi'; });
+    const perbaikan = assets.filter(function (a) { return a.StatusValidasi === 'Perlu Perbaikan'; });
+    const valid = assets.filter(function (a) { return a.StatusValidasi === 'Tervalidasi'; });
+    const usulWait = usulan.filter(function (u) { return u.StatusUsulan === 'Menunggu Persetujuan'; });
+
+    const rows = tab === 'baru' ? baru : (tab === 'perbaikan' ? perbaikan : valid);
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">BPKAD Bidang Pengelolaan BMD • Validasi &amp; Penguncian</div>' +
+        '<h1 class="page-title">Antrean Verifikasi &amp; Validasi BMD</h1>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card card-flush">' +
+      '<div style="padding:8px 16px 0;background:#f8fafc;" class="tabs">' +
+        '<button type="button" class="tab-btn ' + (tab === 'baru' ? 'active' : '') + '" data-antrean-tab="baru">Data Baru <span class="badge badge-wait">' + baru.length + '</span></button>' +
+        '<button type="button" class="tab-btn ' + (tab === 'usulan' ? 'active' : '') + '" data-antrean-tab="usulan">Usulan Perubahan <span class="badge badge-info">' + usulWait.length + '</span></button>' +
+        '<button type="button" class="tab-btn ' + (tab === 'perbaikan' ? 'active' : '') + '" data-antrean-tab="perbaikan">Perlu Perbaikan <span class="badge badge-fix">' + perbaikan.length + '</span></button>' +
+        '<button type="button" class="tab-btn ' + (tab === 'valid' ? 'active' : '') + '" data-antrean-tab="valid">Tervalidasi &amp; Terkunci <span class="badge badge-valid">' + valid.length + '</span></button>' +
+      '</div>' +
+      (tab === 'usulan'
+        ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Aset</th><th>Jenis Usulan &amp; Alasan</th><th>Perubahan Diajukan</th><th>Aksi BPKAD</th></tr></thead><tbody>' +
+            (usulWait.length ? usulWait.map(function (u) {
+              const aset = assets.find(function (a) { return a.AsetID === u.AsetID; });
+              return '<tr>' +
+                '<td class="mono"><strong>' + esc(u.NoTiket) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + C.fmtDate(u.DiajukanPada) + '</div></td>' +
+                '<td><strong>' + esc(aset ? aset.NamaBarang : u.AsetID) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(opdMap[u.OpdID] ? opdMap[u.OpdID].Singkatan : u.OpdID) + '</div></td>' +
+                '<td><strong>' + esc(u.JenisUsulan) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(u.Alasan) + '</div></td>' +
+                '<td class="mono" style="font-size:11.5px;">' + esc(u.DataBaruJSON) + '</td>' +
+                '<td><div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn btn-sm btn-success" data-action="decide-usulan" data-id="' + esc(u.UsulanID) + '" data-dec="SETUJUI">Setujui</button>' +
+                  '<button type="button" class="btn btn-sm btn-danger" data-action="decide-usulan" data-id="' + esc(u.UsulanID) + '" data-dec="TOLAK">Tolak</button>' +
+                '</div></td>' +
+              '</tr>';
+            }).join('') : '<tr><td colspan="5" style="text-align:center;padding:26px;color:var(--text-muted);">Tidak ada usulan perubahan yang menunggu persetujuan.</td></tr>') +
+          '</tbody></table></div>'
+        : '<div class="table-wrap"><table class="data-table"><thead><tr><th>Register &amp; Kode</th><th>Nama Aset</th><th>OPD</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+            (rows.length ? rows.map(function (a) {
+              return '<tr>' +
+                '<td class="mono"><strong>' + esc(a.NoRegistrasi) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + esc(a.KodeBarang) + '</div></td>' +
+                '<td><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + '</div></td>' +
+                '<td>' + esc(opdMap[a.OpdID] ? opdMap[a.OpdID].Singkatan : a.OpdID) + '</td>' +
+                '<td class="tabular">' + C.rp(a.NilaiPerolehan) + '</td>' +
+                '<td>' + C.statusBadge(a.StatusValidasi) + '</td>' +
+                '<td><button type="button" class="btn btn-sm btn-primary" data-action="open-review" data-id="' + esc(a.AsetID) + '">Periksa Berkas &rarr;</button></td>' +
+              '</tr>';
+            }).join('') : '<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text-muted);">Antrean pada tab ini kosong.</td></tr>') +
+          '</tbody></table></div>') +
+    '</div>';
+  }
+
+  function renderReview(state) {
+    const assets = (state.boot && state.boot.assets) || [];
+    const opds = (state.boot && state.boot.opds) || [];
+    const a = assets.find(function (x) { return x.AsetID === state.reviewAsetId; }) || assets[0];
+    if (!a) return '<div class="card">Data aset tidak ditemukan. <button class="btn btn-outline" data-nav="antrean">Kembali</button></div>';
+    const opd = opds.find(function (o) { return o.OpdID === a.OpdID; });
+    const vTab = state.reviewViewerTab || 'foto';
+
+    return '<div class="page-header">' +
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-outline btn-sm" data-nav="antrean">' + C.ico('back', 15) + ' Kembali ke Antrean</button>' +
+        '<h1 class="page-title" style="font-size:20px;">Review Aset #' + esc(a.NoRegistrasi) + '</h1>' +
+        C.statusBadge(a.StatusValidasi) +
+      '</div>' +
+    '</div>' +
+    '<div class="grid-12">' +
+      '<div class="evidence-box col-7">' +
+        '<div style="background:#1e293b;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="btn btn-sm ' + (vTab === 'foto' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="foto">Foto Fisik</button>' +
+            '<button type="button" class="btn btn-sm ' + (vTab === 'dok' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="dok">Dokumen Pendukung</button>' +
+            '<button type="button" class="btn btn-sm ' + (vTab === 'gps' ? 'btn-primary' : 'btn-navy') + '" data-rev-tab="gps">Koordinat &amp; QR</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="btn btn-sm btn-navy" id="btnZoomIn">+</button>' +
+            '<button type="button" class="btn btn-sm btn-navy" id="btnZoomOut">-</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="evidence-stage">' +
+          (vTab === 'foto'
+            ? (a.FotoURL
+                ? '<img id="revImg" src="' + esc(a.FotoURL) + '" alt="Foto Fisik Aset" style="transform:scale(' + (state.revZoom || 1) + ');">'
+                : '<div style="text-align:center;color:#94a3b8;padding:30px;">' + C.ico('alert', 34) + '<div style="margin-top:8px;">Belum ada foto fisik diunggah oleh OPD.</div></div>')
+            : vTab === 'dok'
+              ? (a.DokumenURL
+                  ? '<div style="text-align:center;"><p style="color:#cbd5e1;margin-bottom:12px;">Berkas dokumen pendukung tersimpan di Google Drive:</p><a href="' + esc(a.DokumenURL) + '" target="_blank" rel="noopener" class="btn btn-primary">Buka Dokumen BAST / Sertifikat / BPKB</a></div>'
+                  : '<div style="text-align:center;color:#94a3b8;padding:30px;">Belum ada lampiran dokumen kepemilikan/BAST.</div>')
+              : '<div style="text-align:center;color:#e2e8f0;">' +
+                  '<div style="background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-bottom:12px;">' + QR.svg((location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(a.KodeQR || a.AsetID) + '&sig=' + encodeURIComponent(a.HmacQR || ''), 140) + '</div>' +
+                  '<div class="mono" style="font-size:13px;">Koordinat GPS: ' + esc(a.KoordinatGPS || 'Belum diisi') + '</div>' +
+                  '<div class="mono" style="font-size:12px;color:#94a3b8;margin-top:4px;">Kode QR: ' + esc(a.KodeQR) + ' | HMAC: ' + esc(a.HmacQR) + '</div>' +
+                '</div>') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card col-5" style="display:flex;flex-direction:column;gap:14px;">' +
+        '<div>' +
+          '<div class="eyebrow">' + esc(a.GolonganKIB) + ' • ' + esc(opd ? opd.NamaOPD : a.OpdID) + '</div>' +
+          '<h3 style="margin:4px 0;font-size:18px;font-weight:800;">' + esc(a.NamaBarang) + '</h3>' +
+          '<div class="mono" style="font-size:12px;color:var(--text-muted);">' + esc(a.KodeBarang) + ' | Reg: ' + esc(a.NoRegistrasi) + '</div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;background:var(--surface-low);padding:12px;border-radius:12px;">' +
+          '<div><span style="color:var(--text-muted);">Merk/Tipe:</span><br><strong>' + esc(a.MerkTipe || '-') + '</strong></div>' +
+          '<div><span style="color:var(--text-muted);">No. Seri/Identitas:</span><br><strong class="mono">' + esc(a.NoSeriIdentitas || '-') + '</strong></div>' +
+          '<div><span style="color:var(--text-muted);">Nilai Perolehan:</span><br><strong class="tabular">' + C.rp(a.NilaiPerolehan) + '</strong></div>' +
+          '<div><span style="color:var(--text-muted);">Kondisi Fisik:</span><br><strong>' + esc(a.Kondisi) + '</strong></div>' +
+          '<div><span style="color:var(--text-muted);">Ruangan:</span><br><strong>' + esc(a.Ruangan || '-') + '</strong></div>' +
+          '<div><span style="color:var(--text-muted);">Pemegang:</span><br><strong>' + esc(a.NamaPengguna || '-') + '</strong></div>' +
+        '</div>' +
+        '<div class="field"><label>Catatan Verifikator BPKAD (Wajib bila dikembalikan untuk perbaikan)</label>' +
+          '<textarea id="revCatatan" class="textarea" placeholder="Tulis hasil pemeriksaan administratif/fisik atau instruksi perbaikan...">' + esc(a.CatatanVerifikator || '') + '</textarea>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          (a.Terkunci === 'YA'
+            ? '<button type="button" class="btn btn-outline" id="btnUnlockAset">' + C.ico('lock', 16) + ' Buka Kunci Sementara</button>'
+            : '<button type="button" class="btn btn-success" style="flex:1;" id="btnApproveAset">' + C.ico('checkCircle', 16) + ' Setujui &amp; Kunci Data</button>' +
+              '<button type="button" class="btn btn-danger" style="flex:1;" id="btnReturnAset">' + C.ico('alert', 16) + ' Kembalikan (Revisi)</button>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 10. USULAN PEMUTAKHIRAN DATA TERVALIDASI ----------------
+  function renderUsulan(state) {
+    const boot = state.boot || {};
+    const assets = boot.assets || [];
+    const lockedAssets = assets.filter(function (a) { return a.Terkunci === 'YA' || a.StatusValidasi === 'Tervalidasi'; });
+    const usulan = boot.usulan || [];
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Perlindungan Integritas Data Terkunci (Record Locking)</div>' +
+        '<h1 class="page-title">Permohonan Pemutakhiran Data Tervalidasi</h1>' +
+        '<p class="page-sub">Aset berstatus Tervalidasi terkunci otomatis. Mutasi, perubahan kondisi, atau penghapusan wajib melalui tiket persetujuan BPKAD.</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="grid-12">' +
+      '<div class="card col-5">' +
+        '<h3 style="margin:0 0 12px;font-size:15.5px;">Ajukan Tiket Perubahan Data</h3>' +
+        '<form id="formUsulan" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<div class="field"><label>Pilih Aset Tervalidasi</label><select class="select" name="AsetID" required>' +
+            (lockedAssets.length
+              ? lockedAssets.map(function (a) { return '<option value="' + esc(a.AsetID) + '" ' + (state.usulanAsetId === a.AsetID ? 'selected' : '') + '>' + esc(a.NoRegistrasi + ' — ' + a.NamaBarang) + '</option>'; }).join('')
+              : '<option value="">Belum ada aset terkunci</option>') +
+          '</select></div>' +
+          '<div class="field"><label>Jenis Usulan</label><select class="select" name="JenisUsulan">' +
+            '<option>Perubahan Kondisi Fisik</option><option>Mutasi Lokasi / Ruangan</option><option>Penggantian Pemegang Barang</option><option>Usulan Penghapusan / Pemindahtanganan</option>' +
+          '</select></div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Kondisi Baru</label><select class="select" name="KondisiBaru"><option value="">-- Tidak Berubah --</option><option>Baik</option><option>Kurang Baik</option><option>Rusak Berat</option></select></div>' +
+            '<div class="field"><label>Status Penggunaan Baru</label><select class="select" name="StatusBaru"><option value="">-- Tidak Berubah --</option><option>Digunakan Sendiri untuk Tugas & Fungsi</option><option>Dipinjampakaikan</option><option>Usulan Penghapusan</option></select></div>' +
+          '</div>' +
+          '<div class="field"><label>Ruangan / Pemegang Baru (Opsional)</label><input class="input" name="RuanganBaru" placeholder="Isi bila pindah ruangan..."></div>' +
+          '<div class="field"><label>Nama Pemegang Baru (Opsional)</label><input class="input" name="PemegangBaru" placeholder="Isi bila ganti penanggung jawab..."></div>' +
+          '<div class="field"><label>Alasan &amp; Dasar Dokumen *</label><textarea class="textarea" name="Alasan" required placeholder="Jelaskan alasan mutasi/perubahan kondisi &amp; nomor BAST/BAP..."></textarea></div>' +
+          '<button type="submit" class="btn btn-primary" ' + (!lockedAssets.length ? 'disabled' : '') + '>Kirim Tiket ke BPKAD</button>' +
+        '</form>' +
+      '</div>' +
+      '<div class="card card-flush col-7">' +
+        '<div style="padding:16px 20px;border-bottom:1px solid var(--border);"><h3 style="margin:0;font-size:15.5px;">Riwayat Tiket Pemutakhiran</h3></div>' +
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Aset</th><th>Jenis &amp; Alasan</th><th>Status</th></tr></thead><tbody>' +
+          (usulan.length ? usulan.map(function (u) {
+            const a = assets.find(function (x) { return x.AsetID === u.AsetID; });
+            return '<tr><td class="mono"><strong>' + esc(u.NoTiket) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + C.fmtDate(u.DiajukanPada) + '</div></td>' +
+              '<td>' + esc(a ? a.NamaBarang : u.AsetID) + '</td>' +
+              '<td><strong>' + esc(u.JenisUsulan) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(u.Alasan) + '</div></td>' +
+              '<td><span class="badge ' + (u.StatusUsulan === 'Disetujui' ? 'badge-valid' : u.StatusUsulan === 'Ditolak' ? 'badge-fix' : 'badge-wait') + '">' + esc(u.StatusUsulan) + '</span></td></tr>';
+          }).join('') : '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada tiket usulan perubahan.</td></tr>') +
+        '</tbody></table></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 11. CETAK TANDA TERIMA RESMI A4 ----------------
+  function renderTandaTerima(state) {
+    const tt = state.tandaTerima || {};
+    const a = tt.asset || ((state.boot && state.boot.assets) || [])[0] || {};
+    const reg = tt.tandaTerima || {
+      RegID: 'REG-VERIF/2026/WNDM-0419',
+      KodeVerifikasi: 'VRF-' + (a.AsetID || 'WND001'),
+      HmacSig: a.HmacQR || 'HMAC-VALID',
+      DiterbitkanOleh: (C.Sesi.me && C.Sesi.me.nama) || 'BPKAD Teluk Wondama',
+      DiterbitkanPada: new Date().toISOString()
+    };
+    const opds = (state.boot && state.boot.opds) || [];
+    const opd = opds.find(function (o) { return o.OpdID === a.OpdID; });
+    const verifyUrl = (location.origin + location.pathname) + '#/verify?kode=' + encodeURIComponent(reg.KodeVerifikasi) + '&sig=' + encodeURIComponent(reg.HmacSig);
+
+    return '<div class="page-header no-print">' +
+      '<div>' +
+        '<div class="eyebrow">Dokumen Resmi A4 • Ber-QR Code Verifikasi HMAC</div>' +
+        '<h1 class="page-title">Tanda Terima Penatausahaan BMD</h1>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-outline" data-nav="aset">' + C.ico('back', 15) + ' Kembali</button>' +
+        '<button type="button" class="btn btn-primary" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Dokumen A4 (Ctrl+P)</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="a4-sheet">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">' +
+        '<div>' + C.crestSvg(64) + '</div>' +
+        '<div style="text-align:center;flex:1;">' +
+          '<div style="font-size:14px;font-weight:700;text-transform:uppercase;">PEMERINTAH KABUPATEN TELUK WONDAMA</div>' +
+          '<div style="font-size:16px;font-weight:800;color:var(--primary-deep);text-transform:uppercase;">BADAN PENGELOLA KEUANGAN DAN ASET DAERAH (BPKAD)</div>' +
+          '<div style="font-size:12px;font-weight:700;text-transform:uppercase;">BIDANG PENGELOLAAN BARANG MILIK DAERAH (BMD)</div>' +
+          '<div style="font-size:10.5px;color:#4b5563;margin-top:2px;">Kompleks Perkantoran Pemkab Teluk Wondama, Bukit Rasiei - Isei, Papua Barat 98362</div>' +
+        '</div>' +
+        '<div style="text-align:center;border-left:1px solid #e5e7eb;padding-left:12px;">' +
+          '<div style="background:var(--navy);color:#fff;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:800;">SI-MANTAP</div>' +
+          '<div style="font-size:9px;color:#6b7280;margin-top:4px;">BMD DIGITAL</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kop-double"><div class="line-1"></div><div class="line-2"></div></div>' +
+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px;">' +
+        '<div>' +
+          '<span class="badge badge-info" style="margin-bottom:6px;">DOKUMEN BUKTI PENDAFTARAN ELEKTRONIK</span>' +
+          '<h2 style="margin:4px 0;font-size:16px;text-transform:uppercase;">Tanda Terima Penatausahaan &amp; Verifikasi BMD</h2>' +
+          '<div style="font-size:11.5px;color:#4b5563;">Permendagri No. 19 Tahun 2016 jo. Permendagri No. 7 Tahun 2024</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:10px;align-items:center;background:#f8fafc;padding:8px 12px;border-radius:10px;border:1px solid #e2e8f0;">' +
+          '<div style="text-align:right;">' +
+            '<div style="font-size:9.5px;text-transform:uppercase;color:#6b7280;">Nomor Registrasi</div>' +
+            '<div class="mono" style="font-weight:800;color:var(--primary-deep);font-size:12.5px;">' + esc(reg.RegID) + '</div>' +
+            QR.barcodeSvg(reg.RegID, 140, 22) +
+          '</div>' +
+          QR.svg(verifyUrl, 58) +
+        '</div>' +
+      '</div>' +
+
+      '<table class="data-table" style="border:1px solid #cbd5e1;margin-bottom:20px;"><tbody>' +
+        '<tr><td style="width:34%;font-weight:700;background:#f8fafc;">OPD / Unit Kerja</td><td>' + esc(opd ? opd.NamaOPD : a.OpdID) + ' — ' + esc(a.UnitKerja || '-') + '</td></tr>' +
+        '<tr><td style="font-weight:700;background:#f8fafc;">Kode Barang &amp; Register</td><td class="mono">' + esc(a.KodeBarang) + ' / ' + esc(a.NoRegistrasi) + ' (' + esc(a.GolonganKIB) + ')</td></tr>' +
+        '<tr><td style="font-weight:700;background:#f8fafc;">Nama Barang &amp; Merk</td><td><strong>' + esc(a.NamaBarang) + '</strong> — ' + esc(a.MerkTipe || '-') + '</td></tr>' +
+        '<tr><td style="font-weight:700;background:#f8fafc;">Tahun &amp; Nilai Perolehan</td><td class="tabular">Tahun ' + esc(a.TahunPerolehan) + ' • <strong>' + C.rp(a.NilaiPerolehan) + '</strong> (' + esc(a.AsalUsul) + ')</td></tr>' +
+        '<tr><td style="font-weight:700;background:#f8fafc;">Pemegang / Lokasi</td><td>' + esc(a.NamaPengguna || '-') + ' (NIP ' + esc(a.NipPengguna || '-') + ') • ' + esc(a.Ruangan || '-') + '</td></tr>' +
+        '<tr><td style="font-weight:700;background:#f8fafc;">Kondisi &amp; Status Validasi</td><td>' + esc(a.Kondisi) + ' — <strong>' + esc(a.StatusValidasi) + '</strong></td></tr>' +
+      '</tbody></table>' +
+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;">' +
+        '<div style="font-size:11px;color:#4b5563;max-width:340px;">' +
+          '<strong>Verifikasi Keaslian Dokumen:</strong><br>' +
+          'Kode: <span class="mono">' + esc(reg.KodeVerifikasi) + '</span><br>' +
+          'HMAC Signature: <span class="mono">' + esc(reg.HmacSig) + '</span><br>' +
+          'Diterbitkan pada: ' + C.fmtDateTime(reg.DiterbitkanPada) +
+        '</div>' +
+        '<div style="text-align:center;min-width:220px;">' +
+          '<div style="font-size:12px;">Rasiei, ' + C.fmtDate(reg.DiterbitkanPada) + '</div>' +
+          '<div style="font-size:12px;font-weight:700;margin-bottom:46px;">Petugas Penatausahaan / Verifikator BMD</div>' +
+          '<div style="font-size:12.5px;font-weight:800;text-decoration:underline;">' + esc(reg.DiterbitkanOleh) + '</div>' +
+          '<div style="font-size:11px;color:#4b5563;">BPKAD Kabupaten Teluk Wondama</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- 12. LAPORAN, AUDIT TRAIL, PENGATURAN & MIGRASI ----------------
+  function renderLaporan(state) {
+    const list = filterAssets(state);
+    const sum = C.SimDB.summary(list);
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Pelaporan Manajerial &amp; Audit Periodik</div>' +
+        '<h1 class="page-title">Laporan Rekapitulasi BMD Kabupaten Teluk Wondama</h1>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-outline" id="btnExportCsv">' + C.ico('download', 16) + ' Unduh CSV</button>' +
+        '<button type="button" class="btn btn-outline" id="btnExportXlsx">' + C.ico('file', 16) + ' Unduh Excel (.xlsx)</button>' +
+        '<button type="button" class="btn btn-primary" onclick="window.print()">' + C.ico('print', 16) + ' Cetak Laporan PDF</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="kpi-grid-4" style="margin-bottom:16px;">' +
+        '<div class="kpi-card neutral"><div class="kpi-label">Total Item</div><div class="kpi-val tabular">' + sum.totalItem + '</div></div>' +
+        '<div class="kpi-card neutral"><div class="kpi-label">Total Nilai Perolehan</div><div class="kpi-val tabular">' + C.rpShort(sum.totalNilai) + '</div></div>' +
+        '<div class="kpi-card neutral"><div class="kpi-label">Tervalidasi BPKAD</div><div class="kpi-val tabular" style="color:var(--success);">' + sum.status.tervalidasi + '</div></div>' +
+        '<div class="kpi-card neutral"><div class="kpi-label">Aset Bermasalah / Revisi</div><div class="kpi-val tabular" style="color:var(--danger);">' + (sum.bermasalah + sum.status.perbaikan) + '</div></div>' +
+      '</div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>OPD</th><th>Jumlah Item</th><th>Nilai Perolehan</th><th>Tervalidasi</th><th>Menunggu</th><th>Revisi</th><th>Kepatuhan</th></tr></thead><tbody>' +
+        sum.opdStats.map(function (o) {
+          return '<tr><td><strong>' + esc(o.namaLengkap) + '</strong></td><td class="tabular">' + o.count + '</td><td class="tabular">' + C.rp(o.nilai) + '</td><td>' + o.valid + '</td><td>' + o.menunggu + '</td><td>' + o.perbaikan + '</td><td class="tabular"><strong>' + o.rasioValid + '%</strong></td></tr>';
+        }).join('') +
+      '</tbody></table></div>' +
+    '</div>';
+  }
+
+  function renderAudit(state) {
+    const logs = state.logs || [];
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Jejak Audit Kriptografis (SHA-256 Ledger)</div>' +
+        '<h1 class="page-title">Log Aktivitas &amp; Audit Trail</h1>' +
+      '</div>' +
+      '<button type="button" class="btn btn-outline" id="btnRefreshLogs">' + C.ico('sync', 16) + ' Muat Ulang Log</button>' +
+    '</div>' +
+    '<div class="card card-flush">' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Waktu WIT</th><th>Pengguna &amp; Peran</th><th>Aksi</th><th>Entitas</th><th>Detail Perubahan</th><th>Hash Integritas</th></tr></thead><tbody>' +
+        (logs.length ? logs.map(function (l) {
+          return '<tr><td style="white-space:nowrap;">' + C.fmtDateTime(l.Timestamp) + '</td>' +
+            '<td><strong>' + esc(l.UserNama || l.UserEmail) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + esc(l.Role) + '</div></td>' +
+            '<td><span class="badge badge-info mono">' + esc(l.Aksi) + '</span></td>' +
+            '<td class="mono" style="font-size:12px;">' + esc(l.Entitas) + '</td>' +
+            '<td style="font-size:12.5px;">' + esc(l.Detail) + '</td>' +
+            '<td class="mono" style="font-size:11px;color:var(--success-text);">' + esc(l.IntegrityHash) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada catatan log.</td></tr>') +
+      '</tbody></table></div>' +
+    '</div>';
+  }
+
+  function renderPengaturan(state) {
+    const me = C.Sesi.me || {};
+    const isAdmin = me.role === 'verifikator' || me.role === 'superadmin';
+    const isSA = me.role === 'superadmin';
+    const tab = state.setTab || 'kodefikasi';
+    const boot = state.boot || {};
+    const kodes = boot.kodefikasi || [];
+    const opds = boot.opds || [];
+    const users = state.users || [];
+    const rah = state.rahasiaStatus || {};
+    const mig = state.migResult;
+
+    return '<div class="page-header">' +
+      '<div>' +
+        '<div class="eyebrow">Konfigurasi Sistem, Keamanan &amp; Migrasi Database</div>' +
+        '<h1 class="page-title">Pengaturan SI-MANTAP</h1>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card card-flush">' +
+      '<div class="tabs" style="padding:8px 16px 0;background:#f8fafc;">' +
+        '<button type="button" class="tab-btn ' + (tab === 'kodefikasi' ? 'active' : '') + '" data-set-tab="kodefikasi">Kodefikasi &amp; OPD</button>' +
+        (isAdmin ? '<button type="button" class="tab-btn ' + (tab === 'users' ? 'active' : '') + '" data-set-tab="users">Pengguna &amp; RBAC</button>' : '') +
+        (isSA ? '<button type="button" class="tab-btn ' + (tab === 'rahasia' ? 'active' : '') + '" data-set-tab="rahasia">Brankas Rahasia</button>' : '') +
+        (isSA ? '<button type="button" class="tab-btn ' + (tab === 'migrasi' ? 'active' : '') + '" data-set-tab="migrasi">Migrasi Database Lama</button>' : '') +
+      '</div>' +
+      '<div style="padding:20px;">' +
+        (tab === 'kodefikasi'
+          ? '<div class="grid-2">' +
+              '<div><h3 style="margin:0 0 10px;">Master Kodefikasi Permendagri (' + kodes.length + ')</h3>' +
+                '<div class="table-wrap" style="max-height:340px;overflow-y:auto;"><table class="data-table"><thead><tr><th>Kode</th><th>KIB</th><th>Uraian</th></tr></thead><tbody>' +
+                  kodes.map(function (k) { return '<tr><td class="mono">' + esc(k.KodeBarang) + '</td><td>' + esc(k.GolonganKIB) + '</td><td>' + esc(k.Uraian) + '</td></tr>'; }).join('') +
+                '</tbody></table></div>' +
+              '</div>' +
+              '<div><h3 style="margin:0 0 10px;">Daftar OPD Terdaftar (' + opds.length + ')</h3>' +
+                '<div class="table-wrap" style="max-height:340px;overflow-y:auto;"><table class="data-table"><thead><tr><th>ID</th><th>Singkatan</th><th>Nama OPD</th></tr></thead><tbody>' +
+                  opds.map(function (o) { return '<tr><td class="mono">' + esc(o.OpdID) + '</td><td><strong>' + esc(o.Singkatan) + '</strong></td><td>' + esc(o.NamaOPD) + '</td></tr>'; }).join('') +
+                '</tbody></table></div>' +
+              '</div>' +
+            '</div>'
+          : tab === 'users'
+            ? '<div class="grid-12">' +
+                '<form id="formUserSave" class="col-5" style="display:flex;flex-direction:column;gap:10px;">' +
+                  '<h3 style="margin:0;">Tambah / Ubah Pengguna</h3>' +
+                  '<div class="field"><label>Email Google Dinas *</label><input class="input" name="Email" type="email" required placeholder="nama@wondamakab.go.id"></div>' +
+                  '<div class="grid-2"><div class="field"><label>Nama Lengkap *</label><input class="input" name="NamaLengkap" required></div><div class="field"><label>NIP</label><input class="input mono" name="NIP"></div></div>' +
+                  '<div class="grid-2"><div class="field"><label>Peran (Role)</label><select class="select" name="Role"><option value="operator">Pengurus OPD</option><option value="verifikator">Verifikator BPKAD</option><option value="pimpinan">Pimpinan / Pengawas</option></select></div><div class="field"><label>OPD</label><select class="select" name="OpdID">' + opds.map(function (o) { return '<option value="' + esc(o.OpdID) + '">' + esc(o.Singkatan) + '</option>'; }).join('') + '</select></div></div>' +
+                  '<div class="grid-2"><div class="field"><label>No. WhatsApp (08...)</label><input class="input mono" name="NoWA" placeholder="08..."></div><div class="field"><label>Status</label><select class="select" name="Status"><option>Aktif</option><option>Nonaktif</option></select></div></div>' +
+                  '<button type="submit" class="btn btn-primary">Simpan Pengguna</button>' +
+                '</form>' +
+                '<div class="col-7 table-wrap"><table class="data-table"><thead><tr><th>Email &amp; Nama</th><th>Role</th><th>OPD</th><th>Status</th></tr></thead><tbody>' +
+                  users.map(function (u) { return '<tr><td><strong>' + esc(u.NamaLengkap) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(u.Email) + '</div></td><td>' + esc(u.Role) + '</td><td>' + esc(u.OpdID) + '</td><td><span class="badge ' + (u.Status === 'Aktif' ? 'badge-valid' : 'badge-fix') + '">' + esc(u.Status) + '</span></td></tr>'; }).join('') +
+                '</tbody></table></div>' +
+              '</div>'
+            : tab === 'rahasia'
+              ? '<div class="grid-2">' +
+                  '<div style="display:flex;flex-direction:column;gap:12px;">' +
+                    '<h3 style="margin:0;">Brankas Rahasia Script Properties</h3>' +
+                    '<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Nilai disimpan di Script Properties GAS dan tidak pernah dikirim utuh ke browser.</p>' +
+                    '<form id="formSaveClientId" class="field"><label>GOOGLE_CLIENT_ID ' + (rah.GOOGLE_CLIENT_ID && rah.GOOGLE_CLIENT_ID.ada ? '<span class="badge badge-valid">Terpasang: ' + esc(rah.GOOGLE_CLIENT_ID.samar) + '</span>' : '<span class="badge badge-wait">Belum Diisi</span>') + '</label><div style="display:flex;gap:8px;"><input class="input" name="nilai" type="password" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"><button class="btn btn-primary" type="submit">Simpan</button></div></form>' +
+                    '<form id="formSaveFonnte" class="field"><label>FONNTE_TOKEN (WhatsApp Gateway) ' + (rah.FONNTE_TOKEN && rah.FONNTE_TOKEN.ada ? '<span class="badge badge-valid">Terpasang: ' + esc(rah.FONNTE_TOKEN.samar) + '</span>' : '<span class="badge badge-draft">Opsional</span>') + '</label><div style="display:flex;gap:8px;"><input class="input" name="nilai" type="password" autocomplete="off" placeholder="Masukkan token Fonnte..."><button class="btn btn-primary" type="submit">Simpan</button></div></form>' +
+                  '</div>' +
+                  '<form id="formRotasiDarurat" style="display:flex;flex-direction:column;gap:12px;">' +
+                    '<h3 style="margin:0;">Rotasi Kata Sandi Akses Darurat</h3>' +
+                    '<p style="font-size:12.5px;color:var(--text-muted);margin:0;">Wajib diganti setelah login pertama. Minimal 12 karakter (kombinasi huruf &amp; angka).</p>' +
+                    '<div class="field"><label>Kata Sandi Darurat Baru</label><input class="input" name="passwordBaru" type="password" autocomplete="new-password" minlength="12" required placeholder="Min. 12 karakter (huruf + angka)"></div>' +
+                    '<button type="submit" class="btn btn-navy">Rotasi Sandi &amp; Cabut Sesi Lama</button>' +
+                  '</form>' +
+                '</div>'
+              : '<div>' +
+                  '<h3 style="margin:0 0 6px;">Migrasi Database Spreadsheet App Lama (gas-migrasi-database)</h3>' +
+                  '<p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;">Sumber hanya DIBACA (read-only) pada akun Google yang sama. Jalankan <strong>Pindai (Dry-Run)</strong> terlebih dahulu sebelum <strong>Jalankan Import</strong>.</p>' +
+                  '<form id="formMigrasi" style="display:flex;flex-direction:column;gap:12px;">' +
+                    '<div class="field"><label>URL atau ID Spreadsheet Aplikasi Lama *</label><input class="input" name="source" required placeholder="https://docs.google.com/spreadsheets/d/..."></div>' +
+                    '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">' +
+                      ['OPD', 'Kodefikasi', 'Pengguna', 'AsetBMD', 'CekFisik', 'UsulanPerubahan'].map(function (sh) {
+                        return '<label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" name="sheets" value="' + sh + '" checked> ' + sh + '</label>';
+                      }).join('') +
+                      '<label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" name="overwrite"> Timpa data yang sudah ada</label>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:10px;">' +
+                      '<button type="button" id="btnMigScan" class="btn btn-soft">' + C.ico('search', 16) + ' Pindai (Dry-Run)</button>' +
+                      '<button type="button" id="btnMigRun" class="btn btn-primary">' + C.ico('db', 16) + ' Jalankan Import (Delta Sync)</button>' +
+                    '</div>' +
+                  '</form>' +
+                  (mig ? '<div style="margin-top:16px;"><div style="font-weight:700;margin-bottom:8px;">Hasil ' + (mig.dryRun ? 'Pemindaian Dry-Run' : 'Eksekusi Import') + ' (' + esc(mig.source && mig.source.name) + '):</div>' +
+                    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Sheet</th><th>Di Sumber</th><th>Ditambah</th><th>Diperbarui</th><th>Dilewati</th></tr></thead><tbody>' +
+                    Object.keys(mig.report || {}).map(function (k) {
+                      const r = mig.report[k];
+                      return '<tr><td><strong>' + esc(k) + '</strong></td><td>' + r.source + '</td><td style="color:var(--success);font-weight:700;">' + r.inserted + '</td><td style="color:var(--primary);font-weight:700;">' + r.updated + '</td><td>' + r.skipped + '</td></tr>';
+                    }).join('') +
+                    '</tbody></table></div>' +
+                    (mig.warnings && mig.warnings.length ? '<div style="margin-top:10px;padding:10px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px;">' + mig.warnings.map(esc).join('<br>') + '</div>' : '') +
+                  '</div>' : '') +
+                '</div>') +
+      '</div>' +
+    '</div>';
+  }
+
+  global.SiMantapViews = {
+    renderLogin: renderLogin,
+    renderDarurat: renderDarurat,
+    renderPublicVerify: renderPublicVerify,
+    renderShell: renderShell,
+    renderDashboard: renderDashboard,
+    renderAsetList: renderAsetList,
+    renderInputWizard: renderInputWizard,
+    renderImporMassal: renderImporMassal,
+    renderCekLapangan: renderCekLapangan,
+    renderLabelQr: renderLabelQr,
+    renderAntrean: renderAntrean,
+    renderReview: renderReview,
+    renderUsulan: renderUsulan,
+    renderTandaTerima: renderTandaTerima,
+    renderLaporan: renderLaporan,
+    renderAudit: renderAudit,
+    renderPengaturan: renderPengaturan,
+    filterAssets: filterAssets
+  };
+})(window);

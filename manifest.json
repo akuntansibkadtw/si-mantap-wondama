@@ -1,0 +1,9 @@
+{
+  "name": "SI-MANTAP — Kabupaten Teluk Wondama",
+  "short_name": "SI-MANTAP",
+  "description": "Sistem Informasi Manajemen Aset Terintegrasi Pemerintah Kabupaten Teluk Wondama",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0b1f44"
+}
