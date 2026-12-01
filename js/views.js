@@ -383,9 +383,10 @@
           '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">Progres Pemutakhiran &amp; Kepatuhan Lintas OPD</h3><div style="font-size:12px;color:var(--text-muted);">Klik baris OPD untuk menyaring daftar aset terkait</div></div>' +
         '</div>' +
         '<div class="table-wrap">' +
-          '<table class="data-table"><thead><tr><th>Perangkat Daerah (OPD)</th><th>Item</th><th>Total Nilai</th><th>Valid</th><th>Tunggu</th><th>Revisi</th><th>Rasio Tertib</th></tr></thead><tbody>' +
-          (sum.opdStats.length ? sum.opdStats.map(function (o) {
+          '<table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Perangkat Daerah (OPD)</th><th>Item</th><th>Total Nilai</th><th>Valid</th><th>Tunggu</th><th>Revisi</th><th>Rasio Tertib</th></tr></thead><tbody>' +
+          (sum.opdStats.length ? sum.opdStats.map(function (o, idx) {
             return '<tr style="cursor:pointer;" data-action="filter-opd-jump" data-opd="' + esc(o.opdId) + '">' +
+              '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
               '<td><strong>' + esc(o.nama) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(o.namaLengkap) + '</div></td>' +
               '<td class="tabular">' + o.count + '</td>' +
               '<td class="tabular"><strong>' + C.rpShort(o.nilai) + '</strong></td>' +
@@ -394,7 +395,7 @@
               '<td><span class="badge badge-fix">' + o.perbaikan + '</span></td>' +
               '<td class="tabular"><strong>' + o.rasioValid + '%</strong></td>' +
             '</tr>';
-          }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data aset.</td></tr>') +
+          }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Belum ada data aset.</td></tr>') +
           '</tbody></table>' +
         '</div>' +
       '</div>' +
@@ -502,15 +503,16 @@
     '<div class="card card-flush">' +
       '<div class="table-wrap">' +
         '<table class="data-table"><thead><tr>' +
-          '<th style="width:36px;"><input type="checkbox" id="chkSelectAllAset"></th><th>Kode / Register</th><th>Foto &amp; Nama Barang</th><th>OPD &amp; Ruangan</th><th>Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
+          '<th style="width:36px;"><input type="checkbox" id="chkSelectAllAset"></th><th style="width:44px;text-align:center;">No</th><th>Kode / Register</th><th>Foto &amp; Nama Barang</th><th>OPD &amp; Ruangan</th><th>Nilai Perolehan</th><th>Kondisi</th><th>Status Validasi</th><th>Aksi</th>' +
         '</tr></thead><tbody>' +
-        (list.length ? list.map(function (a) {
+        (list.length ? list.map(function (a, idx) {
           const opd = opdMap[a.OpdID];
           const locked = a.Terkunci === 'YA' || a.StatusValidasi === 'Tervalidasi';
           const photo = C.assetPhoto(a);
           const isChecked = selectedIds.indexOf(a.AsetID) > -1;
           return '<tr>' +
             '<td><input type="checkbox" class="chk-aset-row" value="' + esc(a.AsetID) + '" ' + (isChecked ? 'checked' : '') + '></td>' +
+            '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
             '<td><div class="mono" style="font-weight:700;font-size:12px;">' + esc(a.KodeBarang) + '</div><div class="mono" style="font-size:11px;color:var(--text-muted);">' + esc(a.NoRegistrasi) + '</div><span class="badge badge-info" style="margin-top:4px;">' + esc(a.GolonganKIB) + '</span></td>' +
             '<td><div style="display:flex;gap:10px;align-items:center;">' +
               (photo ? '<img src="' + esc(photo) + '" alt="' + esc(a.NamaBarang) + '" class="thumb-sm" style="cursor:pointer;" data-action="detail-aset" data-id="' + esc(a.AsetID) + '">' : '<div class="thumb-sm" style="display:flex;align-items:center;justify-content:center;color:var(--text-muted);">' + C.ico('box', 18) + '</div>') +
@@ -527,7 +529,7 @@
               (!isLead && locked ? '<button type="button" class="btn btn-sm btn-outline" data-action="propose-change" data-id="' + esc(a.AsetID) + '" title="Ajukan Mutasi/Perubahan">Usul Ubah</button>' : '') +
             '</div></td>' +
           '</tr>';
-        }).join('') : '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data aset yang cocok dengan filter.</td></tr>') +
+        }).join('') : '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data aset yang cocok dengan filter.</td></tr>') +
         '</tbody></table>' +
       '</div>' +
     '</div>';
@@ -699,9 +701,9 @@
               '<strong>Pratinjau Data Valid: ' + preview.length + ' baris siap diimpor</strong>' +
               '<button type="button" class="btn btn-primary" id="btnRunImportBatch">' + C.ico('upload', 16) + ' Impor ' + preview.length + ' Baris ke Server</button>' +
             '</div>' +
-            '<div class="table-wrap"><table class="data-table"><thead><tr><th>KodeBarang</th><th>Golongan</th><th>NoRegistrasi</th><th>NamaBarang</th><th>Tahun</th><th>NilaiPerolehan</th><th>Kondisi</th></tr></thead><tbody>' +
-              preview.slice(0, 15).map(function (r) {
-                return '<tr><td class="mono">' + esc(r.KodeBarang) + '</td><td>' + esc(r.GolonganKIB) + '</td><td class="mono">' + esc(r.NoRegistrasi) + '</td><td>' + esc(r.NamaBarang) + '</td><td>' + esc(r.TahunPerolehan) + '</td><td class="tabular">' + C.rp(r.NilaiPerolehan) + '</td><td>' + esc(r.Kondisi) + '</td></tr>';
+            '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>KodeBarang</th><th>Golongan</th><th>NoRegistrasi</th><th>NamaBarang</th><th>Tahun</th><th>NilaiPerolehan</th><th>Kondisi</th></tr></thead><tbody>' +
+              preview.slice(0, 15).map(function (r, idx) {
+                return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td class="mono">' + esc(r.KodeBarang) + '</td><td>' + esc(r.GolonganKIB) + '</td><td class="mono">' + esc(r.NoRegistrasi) + '</td><td>' + esc(r.NamaBarang) + '</td><td>' + esc(r.TahunPerolehan) + '</td><td class="tabular">' + C.rp(r.NilaiPerolehan) + '</td><td>' + esc(r.Kondisi) + '</td></tr>';
               }).join('') +
             '</tbody></table></div>' +
           '</div>'
@@ -846,10 +848,11 @@
         '<button type="button" class="tab-btn ' + (tab === 'valid' ? 'active' : '') + '" data-antrean-tab="valid">Tervalidasi &amp; Terkunci <span class="badge badge-valid">' + valid.length + '</span></button>' +
       '</div>' +
       (tab === 'usulan'
-        ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Aset</th><th>Jenis Usulan &amp; Alasan</th><th>Perubahan Diajukan</th><th>Aksi BPKAD</th></tr></thead><tbody>' +
-            (usulWait.length ? usulWait.map(function (u) {
+        ? '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>No. Tiket</th><th>Aset</th><th>Jenis Usulan &amp; Alasan</th><th>Perubahan Diajukan</th><th>Aksi BPKAD</th></tr></thead><tbody>' +
+            (usulWait.length ? usulWait.map(function (u, idx) {
               const aset = assets.find(function (a) { return a.AsetID === u.AsetID; });
               return '<tr>' +
+                '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
                 '<td class="mono"><strong>' + esc(u.NoTiket) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + C.fmtDate(u.DiajukanPada) + '</div></td>' +
                 '<td><strong>' + esc(aset ? aset.NamaBarang : u.AsetID) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(opdMap[u.OpdID] ? opdMap[u.OpdID].Singkatan : u.OpdID) + '</div></td>' +
                 '<td><strong>' + esc(u.JenisUsulan) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(u.Alasan) + '</div></td>' +
@@ -859,11 +862,12 @@
                   '<button type="button" class="btn btn-sm btn-danger" data-action="decide-usulan" data-id="' + esc(u.UsulanID) + '" data-dec="TOLAK">Tolak</button>' +
                 '</div></td>' +
               '</tr>';
-            }).join('') : '<tr><td colspan="5" style="text-align:center;padding:26px;color:var(--text-muted);">Tidak ada usulan perubahan yang menunggu persetujuan.</td></tr>') +
+            }).join('') : '<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text-muted);">Tidak ada usulan perubahan yang menunggu persetujuan.</td></tr>') +
           '</tbody></table></div>'
-        : '<div class="table-wrap"><table class="data-table"><thead><tr><th>Register &amp; Kode</th><th>Nama Aset</th><th>OPD</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
-            (rows.length ? rows.map(function (a) {
+        : '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Register &amp; Kode</th><th>Nama Aset</th><th>OPD</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+            (rows.length ? rows.map(function (a, idx) {
               return '<tr>' +
+                '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
                 '<td class="mono"><strong>' + esc(a.NoRegistrasi) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + esc(a.KodeBarang) + '</div></td>' +
                 '<td><strong>' + esc(a.NamaBarang) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(a.MerkTipe || '-') + '</div></td>' +
                 '<td>' + esc(opdMap[a.OpdID] ? opdMap[a.OpdID].Singkatan : a.OpdID) + '</td>' +
@@ -871,7 +875,7 @@
                 '<td>' + C.statusBadge(a.StatusValidasi) + '</td>' +
                 '<td class="no-print"><button type="button" class="btn btn-sm btn-primary" data-action="open-review" data-id="' + esc(a.AsetID) + '">Periksa Berkas &rarr;</button></td>' +
               '</tr>';
-            }).join('') : '<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text-muted);">Antrean pada tab ini kosong.</td></tr>') +
+            }).join('') : '<tr><td colspan="7" style="text-align:center;padding:26px;color:var(--text-muted);">Antrean pada tab ini kosong.</td></tr>') +
           '</tbody></table></div>') +
       '<div style="padding:0 20px 20px;">' + docSignatureHtml('Verifikator Teknis BMD', 'Kepala Bidang Pengelolaan BMD', (C.Sesi.me && C.Sesi.me.nama) || 'Tim Verifikasi BPKAD', new Date().toISOString()) + '</div>' +
     '</div>';
@@ -1028,14 +1032,14 @@
       '</div>' +
       '<div class="card card-flush col-7">' +
         '<div style="padding:16px 20px;border-bottom:1px solid var(--border);"><h3 style="margin:0;font-size:15.5px;">Riwayat Tiket Pemutakhiran</h3></div>' +
-        '<div class="table-wrap"><table class="data-table"><thead><tr><th>No. Tiket</th><th>Aset</th><th>Jenis &amp; Alasan</th><th>Status</th></tr></thead><tbody>' +
-          (usulan.length ? usulan.map(function (u) {
+        '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>No. Tiket</th><th>Aset</th><th>Jenis &amp; Alasan</th><th>Status</th></tr></thead><tbody>' +
+          (usulan.length ? usulan.map(function (u, idx) {
             const a = assets.find(function (x) { return x.AsetID === u.AsetID; });
-            return '<tr><td class="mono"><strong>' + esc(u.NoTiket) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + C.fmtDate(u.DiajukanPada) + '</div></td>' +
+            return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td class="mono"><strong>' + esc(u.NoTiket) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + C.fmtDate(u.DiajukanPada) + '</div></td>' +
               '<td>' + esc(a ? a.NamaBarang : u.AsetID) + '</td>' +
               '<td><strong>' + esc(u.JenisUsulan) + '</strong><div style="font-size:12px;color:var(--text-muted);">' + esc(u.Alasan) + '</div></td>' +
               '<td><span class="badge ' + (u.StatusUsulan === 'Disetujui' ? 'badge-valid' : u.StatusUsulan === 'Ditolak' ? 'badge-fix' : 'badge-wait') + '">' + esc(u.StatusUsulan) + '</span></td></tr>';
-          }).join('') : '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada tiket usulan perubahan.</td></tr>') +
+          }).join('') : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada tiket usulan perubahan.</td></tr>') +
         '</tbody></table></div>' +
       '</div>' +
     '</div>';
@@ -1178,10 +1182,10 @@
         '<div class="kpi-card neutral"><div class="kpi-label">Tervalidasi BPKAD</div><div class="kpi-val tabular" style="color:var(--success);">' + sum.status.tervalidasi + '</div></div>' +
         '<div class="kpi-card neutral"><div class="kpi-label">Aset Bermasalah / Revisi</div><div class="kpi-val tabular" style="color:var(--danger);">' + (sum.bermasalah + sum.status.perbaikan) + '</div></div>' +
       '</div>' +
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th>OPD</th><th>Jumlah Item</th><th>Nilai Perolehan</th><th>Tervalidasi</th><th>Menunggu</th><th>Revisi</th><th>Kepatuhan</th></tr></thead><tbody>' +
-        sum.opdStats.map(function (o) {
-          return '<tr><td><strong>' + esc(o.namaLengkap) + '</strong></td><td class="tabular">' + o.count + '</td><td class="tabular">' + C.rp(o.nilai) + '</td><td>' + o.valid + '</td><td>' + o.menunggu + '</td><td>' + o.perbaikan + '</td><td class="tabular"><strong>' + o.rasioValid + '%</strong></td></tr>';
-        }).join('') +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>OPD</th><th>Jumlah Item</th><th>Nilai Perolehan</th><th>Tervalidasi</th><th>Menunggu</th><th>Revisi</th><th>Kepatuhan</th></tr></thead><tbody>' +
+        (sum.opdStats.length ? sum.opdStats.map(function (o, idx) {
+          return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td><strong>' + esc(o.namaLengkap) + '</strong></td><td class="tabular">' + o.count + '</td><td class="tabular">' + C.rp(o.nilai) + '</td><td>' + o.valid + '</td><td>' + o.menunggu + '</td><td>' + o.perbaikan + '</td><td class="tabular"><strong>' + o.rasioValid + '%</strong></td></tr>';
+        }).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada data rekapitulasi OPD.</td></tr>') +
       '</tbody></table></div>' +
       docSignatureHtml('Dicetak langsung dari SI-MANTAP BPKAD Kab. Teluk Wondama.<br>Total nilai aset terhimpun: <strong>' + C.rp(sum.totalNilai) + '</strong> (' + sum.totalItem + ' item).', 'Kepala BPKAD / Pengelola BMD', pejabatNama, nowIso) +
     '</div>';
@@ -1203,15 +1207,15 @@
     '</div>' +
     '<div class="a4-sheet" style="max-width:100%;">' +
       kopSuratHtml('BA-AUDIT/' + new Date().getFullYear() + '/BPKAD-BMD', 'BERITA ACARA PEMERIKSAAN AUDIT TRAIL', 'Berita Acara Jejak Audit Perubahan Data BMD (SHA-256 Ledger)', 'Rekaman log aktivitas penatausahaan dan validasi sistem SI-MANTAP Teluk Wondama') +
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Waktu WIT</th><th>Pengguna &amp; Peran</th><th>Aksi</th><th>Entitas</th><th>Detail Perubahan</th><th>Hash Integritas</th></tr></thead><tbody>' +
-        (logs.length ? logs.map(function (l) {
-          return '<tr><td style="white-space:nowrap;">' + C.fmtDateTime(l.Timestamp) + '</td>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Waktu WIT</th><th>Pengguna &amp; Peran</th><th>Aksi</th><th>Entitas</th><th>Detail Perubahan</th><th>Hash Integritas</th></tr></thead><tbody>' +
+        (logs.length ? logs.map(function (l, idx) {
+          return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td style="white-space:nowrap;">' + C.fmtDateTime(l.Timestamp) + '</td>' +
             '<td><strong>' + esc(l.UserNama || l.UserEmail) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + esc(l.Role) + '</div></td>' +
             '<td><span class="badge badge-info mono">' + esc(l.Aksi) + '</span></td>' +
             '<td class="mono" style="font-size:12px;">' + esc(l.Entitas) + '</td>' +
             '<td style="font-size:12.5px;">' + esc(l.Detail) + '</td>' +
             '<td class="mono" style="font-size:11px;color:var(--success-text);">' + esc(l.IntegrityHash) + '</td></tr>';
-        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada catatan log.</td></tr>') +
+        }).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">Belum ada catatan log.</td></tr>') +
       '</tbody></table></div>' +
       docSignatureHtml('Log integritas SHA-256 dihasilkan otomatis oleh server Google Apps Script.<br>Jumlah entri terekam: <strong>' + logs.length + ' baris aktivitas</strong>.', 'Pejabat Pemeriksa / Admin Sistem', pejabatNama, nowIso) +
     '</div>';
@@ -1292,9 +1296,10 @@
                   : '') +
               '</div>' +
               '<div><h3 style="margin:0 0 10px;">Daftar SKPD / OPD Terdaftar (' + opds.length + ')</h3>' +
-                '<div class="table-wrap" style="max-height:380px;overflow-y:auto;"><table class="data-table"><thead><tr><th>ID &amp; Kode SKPD</th><th>Nama SKPD</th><th>Pengguna Barang (Kepala SKPD)</th><th>Pengelola Barang</th><th>Aksi</th></tr></thead><tbody>' +
-                  opds.map(function (o) {
+                '<div class="table-wrap" style="max-height:380px;overflow-y:auto;"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>ID &amp; Kode SKPD</th><th>Nama SKPD</th><th>Pengguna Barang (Kepala SKPD)</th><th>Pengelola Barang</th><th>Aksi</th></tr></thead><tbody>' +
+                  opds.map(function (o, idx) {
                     return '<tr>' +
+                      '<td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td>' +
                       '<td><span class="mono" style="font-weight:700;">' + esc(o.OpdID) + '</span><div class="mono" style="font-size:11.5px;color:var(--text-muted);">' + esc(o.KodeOPD || '-') + '</div></td>' +
                       '<td><strong>' + esc(o.NamaOPD) + '</strong><div style="font-size:11.5px;color:var(--primary);font-weight:600;">' + esc(o.Singkatan) + '</div></td>' +
                       '<td style="font-size:12px;"><div>' + esc(o.NamaJabatan || '-') + '</div><strong>' + esc(o.KepalaOPD || '-') + '</strong><div class="mono" style="font-size:11px;color:var(--text-muted);">NIP ' + esc(o.NIPKepala || '-') + '</div></td>' +
@@ -1308,8 +1313,8 @@
                 '</tbody></table></div>' +
               '</div>' +
               '<div><h3 style="margin:0 0 10px;">Master Kodefikasi Permendagri (' + kodes.length + ')</h3>' +
-                '<div class="table-wrap" style="max-height:280px;overflow-y:auto;"><table class="data-table"><thead><tr><th>Kode</th><th>KIB</th><th>Uraian</th></tr></thead><tbody>' +
-                  kodes.map(function (k) { return '<tr><td class="mono">' + esc(k.KodeBarang) + '</td><td>' + esc(k.GolonganKIB) + '</td><td>' + esc(k.Uraian) + '</td></tr>'; }).join('') +
+                '<div class="table-wrap" style="max-height:280px;overflow-y:auto;"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Kode</th><th>KIB</th><th>Uraian</th></tr></thead><tbody>' +
+                  kodes.map(function (k, idx) { return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td class="mono">' + esc(k.KodeBarang) + '</td><td>' + esc(k.GolonganKIB) + '</td><td>' + esc(k.Uraian) + '</td></tr>'; }).join('') +
                 '</tbody></table></div>' +
               '</div>' +
             '</div>'
@@ -1323,8 +1328,8 @@
                   '<div class="grid-2"><div class="field"><label>No. WhatsApp (08...)</label><input class="input mono" name="NoWA" placeholder="08..."></div><div class="field"><label>Status</label><select class="select" name="Status"><option>Aktif</option><option>Nonaktif</option></select></div></div>' +
                   '<button type="submit" class="btn btn-primary">Simpan Pengguna</button>' +
                 '</form>' +
-                '<div class="col-7 table-wrap"><table class="data-table"><thead><tr><th>Email &amp; Nama</th><th>Role</th><th>OPD</th><th>Status</th></tr></thead><tbody>' +
-                  users.map(function (u) { return '<tr><td><strong>' + esc(u.NamaLengkap) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(u.Email) + '</div></td><td>' + esc(u.Role) + '</td><td>' + esc(u.OpdID) + '</td><td><span class="badge ' + (u.Status === 'Aktif' ? 'badge-valid' : 'badge-fix') + '">' + esc(u.Status) + '</span></td></tr>'; }).join('') +
+                '<div class="col-7 table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Email &amp; Nama</th><th>Role</th><th>OPD</th><th>Status</th></tr></thead><tbody>' +
+                  users.map(function (u, idx) { return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td><strong>' + esc(u.NamaLengkap) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(u.Email) + '</div></td><td>' + esc(u.Role) + '</td><td>' + esc(u.OpdID) + '</td><td><span class="badge ' + (u.Status === 'Aktif' ? 'badge-valid' : 'badge-fix') + '">' + esc(u.Status) + '</span></td></tr>'; }).join('') +
                 '</tbody></table></div>' +
               '</div>'
             : tab === 'rahasia'
@@ -1359,10 +1364,10 @@
                     '</div>' +
                   '</form>' +
                   (mig ? '<div style="margin-top:16px;"><div style="font-weight:700;margin-bottom:8px;">Hasil ' + (mig.dryRun ? 'Pemindaian Dry-Run' : 'Eksekusi Import') + ' (' + esc(mig.source && mig.source.name) + '):</div>' +
-                    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Sheet</th><th>Di Sumber</th><th>Ditambah</th><th>Diperbarui</th><th>Dilewati</th></tr></thead><tbody>' +
-                    Object.keys(mig.report || {}).map(function (k) {
+                    '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:44px;text-align:center;">No</th><th>Sheet</th><th>Di Sumber</th><th>Ditambah</th><th>Diperbarui</th><th>Dilewati</th></tr></thead><tbody>' +
+                    Object.keys(mig.report || {}).map(function (k, idx) {
                       const r = mig.report[k];
-                      return '<tr><td><strong>' + esc(k) + '</strong></td><td>' + r.source + '</td><td style="color:var(--success);font-weight:700;">' + r.inserted + '</td><td style="color:var(--primary);font-weight:700;">' + r.updated + '</td><td>' + r.skipped + '</td></tr>';
+                      return '<tr><td class="mono" style="text-align:center;color:var(--text-muted);font-weight:700;">' + (idx + 1) + '</td><td><strong>' + esc(k) + '</strong></td><td>' + r.source + '</td><td style="color:var(--success);font-weight:700;">' + r.inserted + '</td><td style="color:var(--primary);font-weight:700;">' + r.updated + '</td><td>' + r.skipped + '</td></tr>';
                     }).join('') +
                     '</tbody></table></div>' +
                     (mig.warnings && mig.warnings.length ? '<div style="margin-top:10px;padding:10px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px;">' + mig.warnings.map(esc).join('<br>') + '</div>' : '') +
